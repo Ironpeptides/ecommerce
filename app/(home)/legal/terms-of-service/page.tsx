@@ -91,7 +91,7 @@ export default function TermsOfServicePage() {
           </section>
 
           <div className="border-t border-white/10 pt-6 mt-8 text-xs text-gray-500">
-            <p>For legal inquiries:  support@haelo.fit</p>
+            <p>For legal inquiries:  support@biomatrixlabs.fit</p>
           </div>
         </div>
       </div>

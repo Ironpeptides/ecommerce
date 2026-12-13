@@ -21,20 +21,20 @@ import type { Metadata } from "next";
 
 
 export const metadata: Metadata = {
-  title: "Haelo Labs | Premium Research Peptides & Lab-Grade Compounds",
+  title: "biomatrixlabs Labs | Premium Research Peptides & Lab-Grade Compounds",
   description: "Buy research-grade peptides with 99.6% purity. ISO-certified lab, third-party tested, USA-made. BPC-157, TB-500, NAD+, GHK-Cu & more. Strictly for laboratory research.",
   openGraph: {
-    title: "Haelo Labs | Premium Research Peptides",
+    title: "biomatrixlabs Labs | Premium Research Peptides",
     description: "Research-grade peptides with full analytical documentation. ISO-certified, third-party tested.",
     url: "https://Biomatrixlabs.com",
-    siteName: "Haelo Labs",
+    siteName: "biomatrixlabs Labs",
     images: [{ url: "https://Biomatrixlabs.com/og-image.jpg", width: 1200, height: 630 }],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Haelo Labs | Premium Research Peptides",
+    title: "biomatrixlabs Labs | Premium Research Peptides",
     description: "Research-grade peptides with 99.6% purity. ISO-certified lab.",
     images: ["https://Biomatrixlabs.com/og-image.jpg"],
   },

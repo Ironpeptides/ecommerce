@@ -12,8 +12,8 @@ export default function Logo({
   // Common Image Component to keep code DRY (Don't Repeat Yourself)
   const LogoImage = (
     <Image
-      src="/images/haelo-peptides-logo.webp"
-      alt="Biomatrixlabs Innovations Logo"
+      src="/images/biomatrix-logo.jpeg"
+      alt="Biomatrixlabs Logo"
       width={100} // Increased size for better clarity
       height={100}
       className="rounded-md object-contain"

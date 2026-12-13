@@ -245,6 +245,12 @@ model Blog {
   authorTitle   String?
   categoryId    String
   categoryTitle String
+  seoTitle      String?
+  focusKeyword  String?
+  canonicalUrl  String?
+  ogImage       String?
+  noIndex       Boolean  @default(false)
+  noFollow      Boolean  @default(false)
   readingTime   Int?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt

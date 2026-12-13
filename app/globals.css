@@ -324,3 +324,11 @@ body {
   font-weight: 400;
   letter-spacing: -0.01em;
 }
+
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9ca3af;
+  pointer-events: none;
+  height: 0;
+}

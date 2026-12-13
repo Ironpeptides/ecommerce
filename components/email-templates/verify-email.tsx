@@ -84,11 +84,11 @@ export default function VerifyEmail({ verificationCode }: VerifyEmailProps) {
             This message was produced and distributed by Biomatrixlabs, Inc., 410 Terry Ave.
             North, Seattle, WA 98109. © 2024, Biomatrixlabs, Inc.. All rights reserved.
             Biomatrixlabs is a registered trademark of{' '}
-            <Link href="https://haelo.fit" target="_blank" style={{ color: '#2754C5', textDecoration: 'underline' }}>
-              https://haelo.fit
+            <Link href="https://biomatrixlabs.fit" target="_blank" style={{ color: '#2754C5', textDecoration: 'underline' }}>
+              https://biomatrixlabs.fit
             </Link>
             , Inc. View our{' '}
-            <Link href="https://haelo.fit/privacy" target="_blank" style={{ color: '#2754C5', textDecoration: 'underline' }}>
+            <Link href="https://biomatrixlabs.fit/privacy" target="_blank" style={{ color: '#2754C5', textDecoration: 'underline' }}>
               privacy policy
             </Link>
             .

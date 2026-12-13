@@ -14,7 +14,7 @@ const rethink = Rethink_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://haelo.com'),
+  metadataBase: new URL('https://biomatrixlabs.com'),
   title: "Biomatrixlabs",
   description: "Premium-grade research peptides engineered for precision.",
   manifest: "/manifest.json",

@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { makeMetaDescription } from "@/lib/peptide-topics";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://Biomatrixlabs.com";
-const SITE_NAME = "Haelo Labs";
+const SITE_NAME = "biomatrixlabs Labs";
 
 export interface FAQItem {
   question: string;

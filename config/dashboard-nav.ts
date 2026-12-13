@@ -171,7 +171,7 @@ export const navItems: NavItem[] = [
     children: [
       { title: "Blogs", href: "/dashboard/blogs", permission: "blogs.read" },
       // Leftover from the old template: rename or delete when ready.
-      { title: "Peptides", href: "/dashboard/peptides", permission: "sales.read" },
+      { title: "Peptides", href: "/dashboard/peptides", permission: "blogs.read" },
     ],
   },
   {

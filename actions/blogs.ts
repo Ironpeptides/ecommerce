@@ -3,6 +3,7 @@
 import { MetaPros } from "@/components/dashboard/blogs/blog-edit-form";
 import { db } from "@/prisma/db";
 import { revalidatePath } from "next/cache";
+import { generateSlug } from "@/lib/generateSlug";
 
 export type BlogCategoryProps = {
   name: string;
@@ -252,22 +253,59 @@ export async function updateBlogContent(id: string, content: string) {
     console.log(error);
   }
 }
-export async function updateMetaData(id: string, data: MetaPros) {
+
+
+
+export async function updateMetaData(
+  id: string,
+  data: {
+    title: string;
+    description: string;
+    seoTitle: string;
+    slug: string;
+    focusKeyword: string;
+    canonicalUrl: string;
+    noIndex: boolean;
+    noFollow: boolean;
+    thumbnail: string;
+    ogImage: string;
+  }
+) {
   try {
-    const updatedBlog = await db.blog.update({
-      where: {
-        id,
-      },
+    const slug = generateSlug(data.slug);
+    if (!slug) return { ok: false as const, error: "Slug cannot be empty" };
+
+    const clash = await db.blog.findFirst({
+      where: { slug, NOT: { id } },
+      select: { id: true },
+    });
+    if (clash) return { ok: false as const, error: "Another post already uses this slug" };
+
+    const blank = (s: string) => (s.trim() ? s.trim() : null);
+
+    const updated = await db.blog.update({
+      where: { id },
       data: {
+        title: data.title.trim(),
+        description: data.description.trim(),
+        slug,
+        seoTitle: blank(data.seoTitle),
+        focusKeyword: blank(data.focusKeyword),
+        canonicalUrl: blank(data.canonicalUrl),
+        noIndex: data.noIndex,
+        noFollow: data.noFollow,
         thumbnail: data.thumbnail,
-        description: data.description,
-        title: data.title,
+        ogImage: blank(data.ogImage),
       },
     });
+
     revalidatePath("/dashboard/blogs");
-    return updatedBlog;
+    revalidatePath("/blog");
+    revalidatePath(`/blog/${slug}`);
+    return { ok: true as const, data: updated };
   } catch (error) {
-    console.log(error);
+    console.error(error);
+    return { ok: false as const, error: "Failed to update post" };
   }
 }
 

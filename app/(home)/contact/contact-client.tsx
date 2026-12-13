@@ -147,10 +147,10 @@ export function ContactClient() {
               For general and research inquiries
             </p>
             <a
-              href="mailto:support@haelo.fit"
+              href="mailto:support@biomatrixlabs.fit"
               className="text-gray-300 text-sm hover:text-white transition-colors"
             >
-              support@haelo.fit
+              support@biomatrixlabs.fit
             </a>
             <p className="text-gray-500 text-xs mt-3">Response within 24 hours</p>
           </div>
@@ -166,10 +166,10 @@ export function ContactClient() {
               For universities and pharmaceutical R&D
             </p>
             <a
-              href="mailto:support@haelo.fit"
+              href="mailto:support@biomatrixlabs.fit"
               className="text-gray-300 text-sm hover:text-white transition-colors"
             >
-              support@haelo.fit
+              support@biomatrixlabs.fit
             </a>
             <p className="text-gray-500 text-xs mt-3">Volume pricing available</p>
           </div>
@@ -185,10 +185,10 @@ export function ContactClient() {
               For regulatory and legal inquiries
             </p>
             <a
-              href="mailto:support@haelo.fit"
+              href="mailto:support@biomatrixlabs.fit"
               className="text-gray-300 text-sm hover:text-white transition-colors"
             >
-              support@haelo.fit
+              support@biomatrixlabs.fit
             </a>
             <p className="text-gray-500 text-xs mt-3">
               Confidential communication
@@ -475,10 +475,10 @@ export function ContactClient() {
                 contact our 24/7 safety team by email:
               </p>
               <a
-                href="mailto:support@haelo.fit"
+                href="mailto:support@biomatrixlabs.fit"
                 className="text-white text-sm font-mono mt-2 inline-block hover:underline"
               >
-                support@haelo.fit
+                support@biomatrixlabs.fit
               </a>
             </div>
           </div>
@@ -500,7 +500,7 @@ export function ContactClient() {
         <div className="border-t border-white/10 mt-12 pt-8 text-center text-xs text-gray-500">
           <p>
             For media inquiries or partnership opportunities, please
-            contact support@haelo.fit
+            contact support@biomatrixlabs.fit
           </p>
           <p className="mt-2">
             All communication is subject to our{" "}

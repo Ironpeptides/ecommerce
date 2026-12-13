@@ -159,7 +159,7 @@ const Hero = () => {
                   muted
                   playsInline
                   preload="metadata"
-                  poster="/images/hero-poster.webp"
+                  poster="/images/biomatrix-logo.jpeg"
                   width={520}
                   height={650}
                   className="absolute inset-0 w-full h-full object-cover"
@@ -168,8 +168,8 @@ const Hero = () => {
                     List webm first (smaller, faster to decode).
                     Add mp4 as fallback for Safari which may not support webm.
                   */}
-                  <source src="/videos/haeloPeptides.webm" type="video/webm" />
-                  <source src="/videos/haeloPeptides.mp4"  type="video/mp4"  />
+                  {/* <source src="/videos/biomatrixlabsPeptides.webm" type="video/webm" /> */}
+                  <source src="/images/biomatrix-video.mp4"  type="video/mp4"  />
                 </video>
 
                 {/* Gradient scrim */}

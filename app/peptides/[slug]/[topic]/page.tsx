@@ -16,7 +16,7 @@ import {
 } from "@/lib/peptide-topics";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://Biomatrixlabs.com";
-const SITE_NAME = "Haelo Labs";
+const SITE_NAME = "biomatrixlabs Labs";
 
 export async function generateStaticParams() {
   return getAllPeptideTopicParams();

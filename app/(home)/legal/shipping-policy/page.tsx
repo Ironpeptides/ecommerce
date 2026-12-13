@@ -110,7 +110,7 @@ export default function ShippingPolicyPage() {
           </section>
 
           <div className="border-t border-white/10 pt-6 mt-8 text-xs text-gray-500">
-            <p>Shipping compliance inquiries:  support@haelo.fit</p>
+            <p>Shipping compliance inquiries:  support@biomatrixlabs.fit</p>
           </div>
         </div>
       </div>

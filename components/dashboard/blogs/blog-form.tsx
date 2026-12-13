@@ -37,35 +37,40 @@ export function BlogCreateForm({
   const [selectedCategory, setSelectedCategory] = useState<any>(categories[0]);
   const router = useRouter();
   const createBlog = async () => {
-    setLoading(true);
-    if (!title.trim()) {
-      setErr("Title is required");
-      return;
-    }
-    const data = {
-      title: title,
-      slug: generateSlug(title),
-      categoryId: selectedCategory.value,
-      categoryTitle: selectedCategory.label,
-      authorId: author?.id ?? "",
-      authorName: author?.name ?? "",
-      authorImage: author?.image ?? "",
-      authorTitle: "",
-    };
-    console.log(data);
-    try {
-      const res = await createNewBlog(data);
-      console.log(res);
-      if (res && res.id) {
-        setLoading(false);
-        router.push(`/dashboard/blogs/update/${res.id}`);
-        toast.success("Blog created successfully");
-      }
-    } catch (error) {
-      setLoading(false);
-      console.log(error);
-    }
+  if (!title.trim()) {
+    setErr("Title is required");
+    return;
+  }
+
+  setErr("");
+  setLoading(true);
+
+  const data = {
+    title: title.trim(),
+    slug: generateSlug(title),
+    categoryId: selectedCategory.value,
+    categoryTitle: selectedCategory.label,
+    authorId: author?.id ?? "",
+    authorName: author?.name ?? "",
+    authorImage: author?.image ?? "",
+    authorTitle: "",
   };
+
+  try {
+    const res = await createNewBlog(data);
+    if (res && res.id) {
+      toast.success("Blog created successfully");
+      router.push(`/dashboard/blogs/update/${res.id}`);
+    } else {
+      toast.error("Could not create blog");
+    }
+  } catch (error) {
+    console.log(error);
+    toast.error("Could not create blog");
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <Dialog>
       <DialogTrigger asChild>

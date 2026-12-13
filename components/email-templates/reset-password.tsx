@@ -51,7 +51,7 @@ export const ResetPasswordEmail = ({
               to anyone. See our Help Center for{" "}
               <Link
                 style={anchor}
-                href="https://haelo.fit/"
+                href="https://biomatrixlabs.fit/"
               >
                 Help Center
               </Link>

@@ -121,7 +121,7 @@ export const sidebarLinks: ISidebarLink[] = [
       {
         title: "Peptides",
         href: "/dashboard/peptides",
-        permission: "sales.read",
+        permission: "blogs.read",
       },
       
     ],

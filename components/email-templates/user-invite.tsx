@@ -22,7 +22,7 @@ interface InvitationEmailProps {
 }
 
 const ORG_NAME = "Biomatrixlabs";
-const SUPPORT_EMAIL = "support@haelo.fit";
+const SUPPORT_EMAIL = "support@biomatrixlabs.fit";
 const ORG_ADDRESS = "410 Terry Ave. North, Seattle, WA 98109";
 const LOGO_URL =
   "https://lh6ptlb953.ufs.sh/f/otE6z0gvCqP3UuvEfQFLOryNz0fkKC81E45URpsHneVZmIqg";

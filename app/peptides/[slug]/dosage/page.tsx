@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://Biomatrixlabs.com";
-const SITE_NAME = "Haelo Labs";
+const SITE_NAME = "biomatrixlabs Labs";
 
 // PRE-BUILD ALL DOSAGE PAGES AT DEPLOY TIME
 export async function generateStaticParams() {

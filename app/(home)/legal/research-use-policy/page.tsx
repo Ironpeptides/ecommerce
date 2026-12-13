@@ -84,7 +84,7 @@ export default function ResearchUsePolicyPage() {
           </section>
 
           <div className="border-t border-white/10 pt-6 mt-8 text-xs text-gray-500">
-            <p>For questions regarding this Research Use Policy, contact  support@haelo.fit</p>
+            <p>For questions regarding this Research Use Policy, contact  support@biomatrixlabs.fit</p>
           </div>
         </div>
       </div>

@@ -101,22 +101,22 @@ export default function Footer() {
     {
       icon: "https://cdn-icons-png.flaticon.com/128/3670/3670176.png", // Instagram
       label: "Instagram",
-      href: "https://www.instagram.com/haelopeptides?igsh=MWpnazdtOThpcnk2aw==",
+      href: "https://www.instagram.com/biomatrixlabspeptides?igsh=MWpnazdtOThpcnk2aw==",
     },
     {
       icon: "https://cdn-icons-png.flaticon.com/128/3046/3046121.png", // TikTok
       label: "TikTok",
-      href: "https://www.tiktok.com/@haelopeptides?_r=1&_t=ZT-96FmAxrRBcL",
+      href: "https://www.tiktok.com/@biomatrixlabspeptides?_r=1&_t=ZT-96FmAxrRBcL",
     },
     {
       icon: "https://cdn-icons-png.flaticon.com/128/3670/3670151.png", // Twitter
       label: "Twitter",
-      href: "https://x.com/HaeloPeptides",
+      href: "https://x.com/biomatrixlabsPeptides",
     },
     {
       icon: "https://cdn-icons-png.flaticon.com/128/3670/3670224.png", // Reddit (placeholder)
       label: "Reddit",
-      href: "https://www.reddit.com/u/HaeloPeptides/s/3ZMdd6S5gf", // ← Replace with actual Reddit profile link
+      href: "https://www.reddit.com/u/biomatrixlabsPeptides/s/3ZMdd6S5gf", // ← Replace with actual Reddit profile link
     },
   ].map(({ icon, label, href }) => (
     <Link
@@ -183,7 +183,7 @@ export default function Footer() {
                 </h3>
                 <ul className="space-y-3">
                   {[
-                    { label: " support@haelo.fit", href: "mailto:support@haelo.fit" },
+                    { label: " support@biomatrixlabs.fit", href: "mailto:support@biomatrixlabs.fit" },
                     { label: "Live Chat (Mon–Fri, 9–5 EST)", href: "/contact" },
                     /* { label: "Order Tracking", href: "/tracking" }, */
                   ].map((item) => (
