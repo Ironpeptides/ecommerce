@@ -2,38 +2,54 @@ import Link from "next/link";
 import React from "react";
 import Image from "next/image";
 
-export default function Logo({
-  variant = "light",
-  href = "/",
-}: {
-  variant?: "dark" | "light";
+interface LogoProps {
+  variant?: "dark" | "light"; // "dark" = for dark bg (white text), "light" = for light bg (dark text)
   href?: string;
-}) {
-  // Common Image Component to keep code DRY (Don't Repeat Yourself)
-  const LogoImage = (
-    <Image
-      src="/images/biomatrix-logo.jpeg"
-      alt="Biomatrixlabs Logo"
-      width={100} // Increased size for better clarity
-      height={100}
-      className="rounded-md object-contain"
-      priority // Ensures the logo loads immediately as it's a layout element
-    />
-  );
+  className?: string;
+}
+
+export default function Logo({
+  variant = "dark", // Defaulting to dark theme background as requested
+  href = "/",
+  className = "",
+}: LogoProps) {
+  const isDarkBg = variant === "dark";
 
   return (
-    <Link href={href} className="flex items-center space-x-2">
-      {variant === "light" ? (
-        <>
-          {LogoImage}
-          <span className="font-bold text-white">Biomatrixlabs</span>
-        </>
-      ) : (
-        <>
-          {LogoImage}
-          <span className="font-bold text-white">Biomatrixlabs</span>
-        </>
-      )}
+    <Link
+      href={href}
+      aria-label="Biomatrixlabs Home"
+      className={`group flex items-center gap-2.5 rounded-lg transition-opacity duration-200 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${
+        isDarkBg ? "focus-visible:outline-cyan-500" : "focus-visible:outline-blue-600"
+      } ${className}`}
+    >
+      {/* Logo Mark */}
+      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-900/10 p-0.5 dark:bg-white/5">
+        <Image
+          src="/images/biomatrix-logo.jpeg"
+          alt="Biomatrixlabs icon"
+          width={36}
+          height={36}
+          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+          priority
+        />
+      </div>
+
+      {/* Brand Text / Wordmark */}
+      <span
+        className={`flex items-baseline text-lg font-bold tracking-tight select-none transition-colors duration-200 ${
+          isDarkBg ? "text-white" : "text-neutral-900"
+        }`}
+      >
+        Biomatrix
+        <span
+          className={`ml-0.5 font-medium ${
+            isDarkBg ? "text-cyan-400 group-hover:text-cyan-300" : "text-cyan-600 group-hover:text-cyan-700"
+          }`}
+        >
+          labs
+        </span>
+      </span>
     </Link>
   );
 }
