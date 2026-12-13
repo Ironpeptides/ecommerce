@@ -240,7 +240,7 @@ export default function Footer() {
           {/* ── Footer Bottom ── */}
           <div className="pt-6 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center gap-3">
             <p className="text-gray-500 text-xs">
-              © {new Date().getFullYear()} Haelolabs. All rights reserved.
+              © {new Date().getFullYear()} Biomatrixlabs. All rights reserved.
             </p>
             <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
               {complianceItems.map((item) => (

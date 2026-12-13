@@ -13,7 +13,7 @@ export default function Logo({
   const LogoImage = (
     <Image
       src="/images/haelo-peptides-logo.webp"
-      alt="Haelolabs Innovations Logo"
+      alt="Biomatrixlabs Innovations Logo"
       width={100} // Increased size for better clarity
       height={100}
       className="rounded-md object-contain"
@@ -26,12 +26,12 @@ export default function Logo({
       {variant === "light" ? (
         <>
           {LogoImage}
-          <span className="font-bold text-white">Haelolabs</span>
+          <span className="font-bold text-white">Biomatrixlabs</span>
         </>
       ) : (
         <>
           {LogoImage}
-          <span className="font-bold text-white">Haelolabs</span>
+          <span className="font-bold text-white">Biomatrixlabs</span>
         </>
       )}
     </Link>

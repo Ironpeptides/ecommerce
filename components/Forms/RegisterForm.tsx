@@ -58,7 +58,7 @@ export default function RegisterForm() {
   const trimmedOrgName = data.orgName?.trim();
 
   const orgData: OrgData = {
-    name: trimmedOrgName || "Haelolabs",
+    name: trimmedOrgName || "Biomatrixlabs",
     // Only pass a slug when the user actually named an org — this signals
     // "match/create by this name". Leave it undefined otherwise and let
     // the backend generate a guaranteed-unique slug.
@@ -113,7 +113,7 @@ export default function RegisterForm() {
             </h1>
             <p className="text-zinc-400 text-sm">
               Join{" "}
-              <span className="text-emerald-400 font-medium">Haelolabs</span>{" "}
+              <span className="text-emerald-400 font-medium">Biomatrixlabs</span>{" "}
               to get started today.
             </p>
           </div>

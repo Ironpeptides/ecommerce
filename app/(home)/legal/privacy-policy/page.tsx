@@ -2,7 +2,7 @@
 import { LockKeyhole, Eye, Database, Mail, Shield } from "lucide-react";
 
 export const metadata = {
-  title: "Privacy & Data Security | Haelolabs",
+  title: "Privacy & Data Security | Biomatrixlabs",
   description: "How we collect, process, and protect your data in compliance with GDPR and CCPA.",
 };
 

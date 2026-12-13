@@ -12,8 +12,8 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://haelolabs.com";
-const SITE_NAME = "HaeloLabs";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://Biomatrixlabs.com";
+const SITE_NAME = "Biomatrixlabs";
 
 // PRE-BUILD ALL BLOG PAGES AT DEPLOY TIME
 export async function generateStaticParams() {
@@ -81,8 +81,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: blog.title,
       description,
       images: blog.thumbnail ? [blog.thumbnail] : [],
-      site: "@haelolabs",
-      creator: "@haelolabs",
+      site: "@Biomatrixlabs",
+      creator: "@Biomatrixlabs",
     },
   };
 }

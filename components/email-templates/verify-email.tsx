@@ -21,13 +21,13 @@ interface VerifyEmailProps {
 
 const baseUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`
-  : 'https://haelolabs.com'; // ← fallback for local dev
+  : 'https://Biomatrixlabs.com'; // ← fallback for local dev
 
 export default function VerifyEmail({ verificationCode }: VerifyEmailProps) {
   return (
     <Html>
       <Head />
-      <Preview>Your Haelolabs verification code is {verificationCode}</Preview>
+      <Preview>Your Biomatrixlabs verification code is {verificationCode}</Preview>
       <Body style={{ backgroundColor: '#eeeeee', fontFamily: 'Arial, sans-serif', margin: 0, padding: 0 }}>
         <Container style={{ maxWidth: '600px', margin: '0 auto', padding: '20px' }}>
           <Section style={{ backgroundColor: '#ffffff' }}>
@@ -38,7 +38,7 @@ export default function VerifyEmail({ verificationCode }: VerifyEmailProps) {
                 src={`https://lh6ptlb953.ufs.sh/f/otE6z0gvCqP3UuvEfQFLOryNz0fkKC81E45URpsHneVZmIqg`}
                 width="75"
                 height="45"
-                alt="Haelolabs Logo"
+                alt="Biomatrixlabs Logo"
                 style={{ display: 'block', margin: '0 auto' }}
               />
             </Section>
@@ -49,7 +49,7 @@ export default function VerifyEmail({ verificationCode }: VerifyEmailProps) {
                 Verify your email address
               </Heading>
               <Text style={{ color: '#333333', fontSize: '14px', lineHeight: '24px', margin: '0 0 14px' }}>
-                Thanks for starting the new Haelolabs account creation process. We want to make sure
+                Thanks for starting the new Biomatrixlabs account creation process. We want to make sure
                 it&apos;s really you. Please enter the following verification code when prompted. If you
                 don&apos;t want to create an account, you can ignore this message.
               </Text>
@@ -73,7 +73,7 @@ export default function VerifyEmail({ verificationCode }: VerifyEmailProps) {
             {/* Footer disclaimer */}
             <Section style={{ padding: '25px 35px' }}>
               <Text style={{ color: '#333333', fontSize: '14px', margin: 0 }}>
-                Haelolabs will never email you and ask you to disclose or verify your
+                Biomatrixlabs will never email you and ask you to disclose or verify your
                 password, credit card, or banking account number.
               </Text>
             </Section>
@@ -81,9 +81,9 @@ export default function VerifyEmail({ verificationCode }: VerifyEmailProps) {
 
           {/* Legal footer */}
           <Text style={{ color: '#333333', fontSize: '12px', margin: '24px 0', padding: '0 20px' }}>
-            This message was produced and distributed by Haelolabs, Inc., 410 Terry Ave.
-            North, Seattle, WA 98109. © 2024, Haelolabs, Inc.. All rights reserved.
-            Haelolabs is a registered trademark of{' '}
+            This message was produced and distributed by Biomatrixlabs, Inc., 410 Terry Ave.
+            North, Seattle, WA 98109. © 2024, Biomatrixlabs, Inc.. All rights reserved.
+            Biomatrixlabs is a registered trademark of{' '}
             <Link href="https://haelo.fit" target="_blank" style={{ color: '#2754C5', textDecoration: 'underline' }}>
               https://haelo.fit
             </Link>

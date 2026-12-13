@@ -1,102 +1,37 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { RoleFormData } from "@/types/types";
-import { getAllPermissions, isValidPermission } from "@/config/permissions";
+import { RoleFormData, UpdateUserRoleResponse } from "@/types/types";
+import {
+  ALL_PERMISSIONS,
+  isValidPermission,
+} from "@/config/permissions";
 import { db } from "@/prisma/db";
 import { createRoleName } from "@/lib/createRoleName";
-import { UpdateUserRoleResponse } from "@/types/types";
+import { assertPermission, ForbiddenError } from "@/lib/auth/guards.server";
 
-export async function updateUserRole(
-  userId: string,
-  roleId: string
-): Promise<UpdateUserRoleResponse> {
-  try {
-    // Check if user exists
-    const existingUser = await db.user.findUnique({
-      where: { id: userId },
-      include: { roles: true },
-    });
+// ─── Helper ──────────────────────────────────────────────────────────
 
-    if (!existingUser) {
-      return {
-        error: "User not found",
-        status: 404,
-        data: null,
-      };
-    }
-
-    // Check if role exists
-    const role = await db.role.findUnique({
-      where: { id: roleId },
-    });
-
-    if (!role) {
-      return {
-        error: "Role not found",
-        status: 404,
-        data: null,
-      };
-    }
-
-    // Update user's roles
-    const updatedUser = await db.user.update({
-      where: { id: userId },
-      data: {
-        roles: {
-          set: [], // First clear existing roles
-          connect: { id: roleId }, // Then connect new role
-        },
-      },
-      include: {
-        roles: true,
-      },
-    });
-
-    // Revalidate relevant paths
-    revalidatePath("/dashboard/users");
-    revalidatePath(`/dashboard/users/${userId}`);
-
-    return {
-      error: null,
-      status: 200,
-      data: updatedUser,
-    };
-  } catch (error) {
-    console.error("Error updating user role:", error);
-    return {
-      error: "Failed to update user role",
-      status: 500,
-      data: null,
-    };
-  }
+function validatePermissionList(perms: string[]): string[] {
+  return perms.filter((p) => !isValidPermission(p));
 }
+
+// ─── Mutations ───────────────────────────────────────────────────────
+
 export async function createRole(data: RoleFormData) {
   try {
-    // Validate permissions
-    const validPermissions = getAllPermissions();
-    const invalidPermissions = data.permissions.filter(
-      (permission) => !validPermissions.includes(permission)
-    );
+    await assertPermission("roles.create");
 
-    if (invalidPermissions.length > 0) {
-      throw new Error(
-        `Invalid permissions detected: ${invalidPermissions.join(", ")}`
-      );
+    const invalid = validatePermissionList(data.permissions);
+    if (invalid.length > 0) {
+      throw new Error(`Unknown permissions: ${invalid.join(", ")}`);
     }
 
-    // Check if role with same name exists
-    const existingRole = await db.role.findFirst({
-      where: {
-        displayName: data.displayName,
-      },
+    const existing = await db.role.findFirst({
+      where: { displayName: data.displayName },
     });
+    if (existing) throw new Error("A role with this name already exists");
 
-    if (existingRole) {
-      throw new Error("A role with this name already exists");
-    }
-
-    // Create role with permissions
     const role = await db.role.create({
       data: {
         displayName: data.displayName,
@@ -109,6 +44,9 @@ export async function createRole(data: RoleFormData) {
     revalidatePath("/dashboard/users/roles");
     return { success: true, data: role };
   } catch (error) {
+    if (error instanceof ForbiddenError) {
+      return { success: false, error: "You don't have permission to create roles." };
+    }
     console.error("Error creating role:", error);
     return {
       success: false,
@@ -119,37 +57,22 @@ export async function createRole(data: RoleFormData) {
 
 export async function updateRole(id: string, data: Partial<RoleFormData>) {
   try {
-    // Validate permissions if they're being updated
+    await assertPermission("roles.update");
+
     if (data.permissions) {
-      const validPermissions = getAllPermissions();
-      const invalidPermissions = data.permissions.filter(
-        (permission) => !validPermissions.includes(permission)
-      );
-
-      if (invalidPermissions.length > 0) {
-        throw new Error(
-          `Invalid permissions detected: ${invalidPermissions.join(", ")}`
-        );
+      const invalid = validatePermissionList(data.permissions);
+      if (invalid.length > 0) {
+        throw new Error(`Unknown permissions: ${invalid.join(", ")}`);
       }
     }
 
-    // Check if new name conflicts with existing role
     if (data.displayName) {
-      const existingRole = await db.role.findFirst({
-        where: {
-          displayName: data.displayName,
-          NOT: {
-            id: id,
-          },
-        },
+      const existing = await db.role.findFirst({
+        where: { displayName: data.displayName, NOT: { id } },
       });
-
-      if (existingRole) {
-        throw new Error("A role with this name already exists");
-      }
+      if (existing) throw new Error("A role with this name already exists");
     }
 
-    // Update role
     const role = await db.role.update({
       where: { id },
       data: {
@@ -157,7 +80,7 @@ export async function updateRole(id: string, data: Partial<RoleFormData>) {
           displayName: data.displayName,
           roleName: createRoleName(data.displayName),
         }),
-        ...(data.description && { description: data.description }),
+        ...(data.description !== undefined && { description: data.description }),
         ...(data.permissions && { permissions: data.permissions }),
       },
     });
@@ -165,6 +88,9 @@ export async function updateRole(id: string, data: Partial<RoleFormData>) {
     revalidatePath("/dashboard/users/roles");
     return { success: true, data: role };
   } catch (error) {
+    if (error instanceof ForbiddenError) {
+      return { success: false, error: "You don't have permission to update roles." };
+    }
     console.error("Error updating role:", error);
     return {
       success: false,
@@ -175,31 +101,30 @@ export async function updateRole(id: string, data: Partial<RoleFormData>) {
 
 export async function deleteRole(id: string) {
   try {
-    // Check if role is assigned to any users
-    const usersWithRole = await db.user.findMany({
-      where: {
-        roles: {
-          some: {
-            id: id,
-          },
-        },
-      },
-      select: {
-        id: true,
-      },
-    });
+    await assertPermission("roles.delete");
 
+    // Prevent deleting a role that's still assigned.
+    const usersWithRole = await db.user.findMany({
+      where: { roles: { some: { id } } },
+      select: { id: true },
+    });
     if (usersWithRole.length > 0) {
       throw new Error("Cannot delete role as it is assigned to users");
     }
 
-    // Delete role
-    await db.role.delete({
-      where: { id },
-    });
+    // Prevent admins from deleting system-seeded roles.
+    const role = await db.role.findUnique({ where: { id } });
+    if (role?.isSystem) {
+      throw new Error("System roles cannot be deleted");
+    }
+
+    await db.role.delete({ where: { id } });
     revalidatePath("/dashboard/users/roles");
     return { success: true };
   } catch (error) {
+    if (error instanceof ForbiddenError) {
+      return { success: false, error: "You don't have permission to delete roles." };
+    }
     console.error("Error deleting role:", error);
     return {
       success: false,
@@ -208,88 +133,95 @@ export async function deleteRole(id: string) {
   }
 }
 
-export async function getRoles() {
+export async function updateUserRole(userId: string, roleId: string): Promise<UpdateUserRoleResponse> {
   try {
-    const roles = await db.role.findMany({
-      orderBy: {
-        createdAt: "desc",
-      },
+    await assertPermission("users.update");
+
+    const existingUser = await db.user.findUnique({
+      where: { id: userId },
+      include: { roles: true },
     });
-    return { success: true, data: roles };
+    if (!existingUser) {
+      return { error: "User not found", status: 404, data: null };
+    }
+
+    const role = await db.role.findUnique({ where: { id: roleId } });
+    if (!role) {
+      return { error: "Role not found", status: 404, data: null };
+    }
+
+    // Prevent privilege escalation: a manager shouldn't be able to
+    // assign the admin role to someone (even if they could read it).
+    if (role.permissions?.includes("*")) {
+      await assertPermission("roles.assign.admin");
+    }
+
+    const updatedUser = await db.user.update({
+      where: { id: userId },
+      data: {
+        roles: { set: [], connect: { id: roleId } },
+      },
+      include: { roles: true },
+    });
+
+    revalidatePath("/dashboard/users");
+    revalidatePath(`/dashboard/users/${userId}`);
+    return { error: null, status: 200, data: updatedUser };
   } catch (error) {
-    console.error("Error fetching roles:", error);
-    return {
-      success: false,
-      error: "Failed to fetch roles",
-    };
+    if (error instanceof ForbiddenError) {
+      return { error: "You don't have permission to update user roles.", status: 403, data: null };
+    }
+    console.error("Error updating user role:", error);
+    return { error: "Failed to update user role", status: 500, data: null };
   }
 }
 
-
-export async function getOrgRoles(orgId:string) {
+export async function getRoles() {
   try {
+    await assertPermission("roles.read");
+    const roles = await db.role.findMany({ orderBy: { createdAt: "desc" } });
+    return { success: true, data: roles };
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      return { success: false, error: "Forbidden" };
+    }
+    console.error("Error fetching roles:", error);
+    return { success: false, error: "Failed to fetch roles" };
+  }
+}
+
+export async function getOrgRoles(orgId: string) {
+  try {
+    await assertPermission("roles.read");
     const roles = await db.role.findMany({
-      where: {
-        orgId: orgId
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
+      where: { orgId },
+      orderBy: { createdAt: "desc" },
     });
     return { success: true, data: roles };
   } catch (error) {
+    if (error instanceof ForbiddenError) {
+      return { success: false, error: "Forbidden" };
+    }
     console.error("Error fetching roles:", error);
-    return {
-      success: false,
-      error: "Failed to fetch roles",
-    };
+    return { success: false, error: "Failed to fetch roles" };
   }
 }
 
 export async function getRoleById(id: string) {
   try {
-    const role = await db.role.findUnique({
-      where: { id },
-    });
+    await assertPermission("roles.read");
 
+    const role = await db.role.findUnique({ where: { id } });
     if (!role) {
-      throw new Error("Role not found");
+      return { success: false, error: "Role not found", data: null };
     }
 
     return { success: true, data: role };
   } catch (error) {
+    if (error instanceof ForbiddenError) {
+      return { success: false, error: "Forbidden", data: null };
+    }
     console.error("Error fetching role:", error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to fetch role",
-    };
-  }
-}
-
-// Helper function to get users by role
-export async function getUsersByRole(roleId: string) {
-  try {
-    const users = await db.user.findMany({
-      where: {
-        roles: {
-          some: {
-            id: roleId,
-          },
-        },
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-      },
-    });
-
-    return { success: true, data: users };
-  } catch (error) {
-    console.error("Error fetching users by role:", error);
-    return {
-      success: false,
-      error: "Failed to fetch users",
-    };
+    return { success: false, error: "Failed to fetch role", data: null };
   }
 }

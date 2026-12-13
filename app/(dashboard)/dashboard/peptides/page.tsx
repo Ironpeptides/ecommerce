@@ -4,7 +4,23 @@ import DataTable from "@/components/DataTableComponents/DataTable";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PeptideCreateForm } from "@/components/dashboard/peptides/peptide-create-form";
 
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/config/auth";
+import { redirect } from "next/navigation";
+
+function isBuyer(user: any): boolean {
+  if (Array.isArray(user?.roles)) {
+    return user.roles.some((r: { roleName: string }) => r.roleName === "buyer");
+  }
+  return user?.permissions?.includes("cart.read") ?? false;
+}
+
 export default async function AdminPeptidesPage() {
+
+  const session = await getServerSession(authOptions);
+  
+  if (!session) redirect("/login");
+  if (isBuyer(session.user)) redirect("/dashboard/orders/buyer");
   const peptides = (await getAllPeptideInfos()) || [];
 
   return (

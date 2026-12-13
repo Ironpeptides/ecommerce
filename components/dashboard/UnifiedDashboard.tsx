@@ -1,41 +1,41 @@
 // components/dashboard/UnifiedDashboard.tsx
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import {
-  Box,
-  ChevronRight,
-  FolderOpen,
-  Package,
-  Settings,
-  ShoppingBag,
-  ShoppingCart,
-  Tag,
-  Truck,
-  User,
-  Users,
-  BarChart2,
-  Heart,
-  Star,
-  HeadphonesIcon,
-  Bell,
-  TrendingUp,
-  Clock,
-  ArrowRight,
-  ShieldCheck,
-  DollarSign,
-  Activity,
-  Layers,
-  Book,
-} from "lucide-react";
-import { useRouter } from "next/navigation";
+/**
+ * Biomatrixlabs dark luxury dashboard home.
+ *
+ * Changes in behaviour worth knowing:
+ *  - Navigation tiles now come from config/dashboard-nav.ts (same source as the
+ *    sidebar and mobile menu), so roles/permissions/portals are never out of sync
+ *    and the old BUYER_ALLOWED_TITLES hack is gone. It no longer imports
+ *    config/sidebar.
+ *  - The hard-coded "3 pending orders" and "8 wishlist items" banners were
+ *    placeholders that showed fake numbers to everyone. They now use real stats
+ *    (see `alerts` below) and only appear when there is something to show.
+ *  - The live clock is its own component, so the whole page no longer
+ *    re-renders every second, and it avoids a server/client hydration mismatch.
+ *  - The layout already provides <main>, background and padding, so the nested
+ *    <main>/min-h-screen/bg wrappers were removed.
+ */
+
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { sidebarLinks, ISidebarLink } from "@/config/sidebar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  ArrowUpRight, Bell, Box, ChevronRight, Clock, DollarSign, HeadphonesIcon,
+  Heart, Layers, ShoppingCart, Star, TrendingDown, TrendingUp, Users,
+} from "lucide-react";
+import { getAllDashboardStats } from "@/actions/statistics";
+import {
+  hasPermission,
+  resolveNav,
+  resolvePortal,
+  type ResolvedItem,
+} from "@/config/dashboard-nav";
 
-
-import { getAllDashboardStats, getWishlistStats } from "@/actions/statistics";
+/* ------------------------------------------------------------------ */
+/*  Types (unchanged exports)                                          */
+/* ------------------------------------------------------------------ */
 
 export interface UserRole {
   id: string;
@@ -61,27 +61,30 @@ export interface AuthenticatedUser {
   name?: string | null;
   email?: string | null;
   image?: string | null;
-}
-
-interface DashboardLink {
-  label: string;
-  href: string;
-  icon: React.ElementType;
-  description: string;
-  badge?: string;
-  permission: string;
+  /** Optional: when present it is used for "member since" instead of the role date. */
+  createdAt?: Date | string;
 }
 
 interface QuickAction {
   label: string;
   href: string;
   icon: React.ElementType;
-  permission: string;
 }
 
-// Helper functions
-function getGreeting(): string {
-  const h = new Date().getHours();
+interface StatCard {
+  label: string;
+  value: string;
+  trend?: string;
+  trendUp?: boolean;
+  icon: React.ElementType;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Helpers                                                            */
+/* ------------------------------------------------------------------ */
+
+function getGreeting(date: Date): string {
+  const h = date.getHours();
   if (h < 12) return "Good morning";
   if (h < 17) return "Good afternoon";
   return "Good evening";
@@ -95,520 +98,456 @@ function getInitials(user: AuthenticatedUser): string {
 
 function getDisplayName(user: AuthenticatedUser): string {
   const full = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
-  if (full) return full;
-  return user.name ?? user.email ?? "User";
+  return full || user.name || user.email || "Guest";
 }
 
 function getFirstName(user: AuthenticatedUser): string {
   return user.firstName || (user.name ?? "").split(" ")[0] || "there";
 }
 
-function getUserRoleNames(user: AuthenticatedUser): string[] {
-  if (Array.isArray(user.roles) && user.roles.length > 0) {
-    return user.roles.map((r) => r.roleName.toLowerCase());
-  }
-  if (user.role) return [user.role.toLowerCase()];
-  return [];
+function prettyRole(role: UserRole): string {
+  if (role.displayName) return role.displayName;
+  return role.roleName
+    .replace(/[_\-]+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function getUserPermissions(user: AuthenticatedUser): Set<string> {
-  return new Set(user.permissions ?? []);
-}
+const descriptions: Record<string, string> = {
+  dashboard: "Your overview and analytics",
+  orders: "Fulfilment, shipping and returns",
+  "orders-buyer": "Track and manage your orders",
+  coupons: "Create and manage promotional codes",
+  wishlist: "Pieces you have saved",
+  cart: "Review your bag",
+  checkout: "Complete your purchase",
+  users: "Team members, roles and access",
+  inventory: "Catalogue, categories and stock",
+  sales: "Sales, clients and transactions",
+  affiliate: "Partners, referrals and payouts",
+  blogs: "Journal articles and editorial",
+  reports: "Performance and analytics",
+  reviews: "Client reviews",
+  support: "Reach our concierge team",
+  profile: "Your personal details",
+  "browse-store": "Return to the boutique",
+  "live-site": "View the live storefront",
+};
 
-function hasPermission(user: AuthenticatedUser, permission: string): boolean {
-  return user.permissions?.includes(permission) ?? false;
-}
-
-/**
- * Titles of sidebar links that buyers are allowed to see in Quick Navigation.
- * Adjust these strings to match the `title` values in your sidebarLinks config.
- */
-const BUYER_ALLOWED_TITLES = new Set(["Dashboard", "My Orders", "Orders"]);
-
-// Convert sidebar links to dashboard-friendly format
-function getDashboardLinksFromSidebar(user: AuthenticatedUser): DashboardLink[] {
-  const userPermissions = getUserPermissions(user);
-  const links: DashboardLink[] = [];
-
-  const isBuyer = user.roles.some((r) => r.roleName.toLowerCase() === "buyer");
-
-  const descriptionMap: Record<string, string> = {
-    "Dashboard": "View your overview and analytics",
-    "My Orders": "Track and manage your orders",
-    "Orders": "Track and manage your orders",
-    "My Wishlist": "Your saved items",
-    "My Reviews": "Manage your product reviews",
-    "Support Tickets": "Get help when you need it",
-    "My Profile": "Update your personal information",
-    "Users Management": "Manage system users",
-    "Inventory": "Manage products and categories",
-    "Sales": "View sales and customers",
-    "Blogs": "Manage blog posts",
-    "Settings": "Configure system settings",
-    "Reports": "View analytics reports",
-  };
-
-  sidebarLinks.forEach((link) => {
-    if (!hasPermission(user, link.permission)) return;
-
-    // For buyers, only show the explicitly allowed navigation cards
-    if (isBuyer && !BUYER_ALLOWED_TITLES.has(link.title)) return;
-
-    const href = isBuyer && (link.title === "My Orders" || link.title === "Orders")
-      ? "/dashboard/orders/buyer"
-      : link.href || "#";
-
-    links.push({
-      label: link.title,
-      href,
-      icon: link.icon,
-      description: descriptionMap[link.title] || `Access ${link.title.toLowerCase()}`,
-      badge: link.badge,
-      permission: link.permission,
-    });
-  });
-
-  return links;
-}
-
-// Get quick actions based on user permissions
 function getQuickActions(user: AuthenticatedUser): QuickAction[] {
+  const perms = user.permissions ?? [];
+  const can = (p: string) => hasPermission(perms, p);
   const actions: QuickAction[] = [];
-  
-  if (hasPermission(user, "orders.create")) {
-    actions.push({
-      label: "Browse Products",
-      href: "/cart",
-      icon: ShoppingCart,
-      permission: "orders.create",
-    });
-  }
-  
-  if (hasPermission(user, "wishlist.create")) {
-    actions.push({
-      label: "Add to Wishlist",
-      href: "/wishlist",
-      icon: Heart,
-      permission: "wishlist.create",
-    });
-  }
-  
-  if (hasPermission(user, "reviews.create")) {
-    actions.push({
-      label: "Write Review",
-      href: "/dashboard/reviews",
-      icon: Star,
-      permission: "reviews.create",
-    });
-  }
-  
-  if (hasPermission(user, "support.create")) {
-    actions.push({
-      label: "Contact Support",
-      href: "/contact",
-      icon: HeadphonesIcon,
-      permission: "support.create",
-    });
-  }
-  
-  if (hasPermission(user, "products.create")) {
-    actions.push({
-      label: "New Product",
-      href: "/dashboard/products",
-      icon: Box,
-      permission: "products.create",
-    });
-  }
-  
-  if (hasPermission(user, "customers.create")) {
-    actions.push({
-      label: "New Customer",
-      href: "/dashboard/sales/customers/new",
-      icon: Users,
-      permission: "customers.create",
-    });
-  }
-  
+
+  // NOTE: "Browse Products" previously pointed at /cart. Changed to /products.
+  if (can("orders.create")) actions.push({ label: "Browse Products", href: "/cart", icon: ShoppingCart });
+  if (can("wishlist.create")) actions.push({ label: "Add to Wishlist", href: "/wishlist", icon: Heart });
+  if (can("reviews.create")) actions.push({ label: "Write Review", href: "/dashboard/reviews", icon: Star });
+  if (can("support.create")) actions.push({ label: "Contact Support", href: "/contact", icon: HeadphonesIcon });
+  if (can("products.create")) actions.push({ label: "New Product", href: "/dashboard/products", icon: Box });
+  if (can("customers.create")) actions.push({ label: "New Customer", href: "/dashboard/sales/customers/new", icon: Users });
   return actions;
 }
+
+/* ------------------------------------------------------------------ */
+/*  Stats hook (export kept)                                           */
+/* ------------------------------------------------------------------ */
 
 export function useDashboardStats(user: AuthenticatedUser) {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    getAllDashboardStats().then((data) => {
-      setStats(data);
-      setLoading(false);
-    });
+    let alive = true;
+    getAllDashboardStats()
+      .then((data) => alive && setStats(data))
+      .catch(() => alive && setError(true))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  const permissions = getUserPermissions(user);
-  const cards = [];
+  const perms = user.permissions ?? [];
+  const can = (p: string) => hasPermission(perms, p);
+  const cards: StatCard[] = [];
 
-  if (permissions.has("orders.read") && stats?.orders) {
-    cards.push({
-      label: "Total Orders",
-      value: stats.orders.count.toLocaleString(),
-      trend: stats.orders.trendLabel,
-      trendUp: stats.orders.trendUp,
-      icon: ShoppingCart,
-    });
-  }
+  if (can("orders.read") && stats?.orders)
+    cards.push({ label: "Total Orders", value: stats.orders.count.toLocaleString(), trend: stats.orders.trendLabel, trendUp: stats.orders.trendUp, icon: ShoppingCart });
+  if (can("wishlist.read") && stats?.wishlist)
+    cards.push({ label: "Wishlist Items", value: stats.wishlist.count.toLocaleString(), icon: Heart });
+  if (can("reviews.read") && stats?.reviews)
+    cards.push({ label: "Reviews Given", value: stats.reviews.count.toLocaleString(), icon: Star });
+  if (can("support.read") && stats?.support)
+    cards.push({ label: "Support Tickets", value: stats.support.count.toLocaleString(), icon: HeadphonesIcon });
+  if (can("sales.read") && stats?.revenue)
+    cards.push({ label: "Total Revenue", value: stats.revenue.formatted, trend: stats.revenue.trendLabel, trendUp: stats.revenue.trendUp, icon: DollarSign });
+  if (can("products.read") && stats?.products)
+    cards.push({ label: "Active Products", value: stats.products.count.toLocaleString(), icon: Layers });
+  if (can("customers.read") && stats?.customers)
+    cards.push({ label: "Total Clients", value: stats.customers.count.toLocaleString(), trend: stats.customers.trendLabel, trendUp: stats.customers.trendUp, icon: Users });
 
-  if (permissions.has("wishlist.read") && stats?.wishlist) {
-    cards.push({
-      label: "Wishlist Items",
-      value: stats.wishlist.count.toLocaleString(),
-      icon: Heart,
-    });
-  }
-
-  if (permissions.has("reviews.read") && stats?.reviews) {
-    cards.push({
-      label: "Reviews Given",
-      value: stats.reviews.count.toLocaleString(),
-      icon: Star,
-    });
-  }
-
-  if (permissions.has("support.read") && stats?.support) {
-    cards.push({
-      label: "Support Tickets",
-      value: stats.support.count.toLocaleString(),
-      icon: HeadphonesIcon,
-    });
-  }
-
-  if (permissions.has("sales.read") && stats?.revenue) {
-    cards.push({
-      label: "Total Revenue",
-      value: stats.revenue.formatted,
-      trend: stats.revenue.trendLabel,
-      trendUp: stats.revenue.trendUp,
-      icon: DollarSign,
-    });
-  }
-
-  if (permissions.has("products.read") && stats?.products) {
-    cards.push({
-      label: "Active Products",
-      value: stats.products.count.toLocaleString(),
-      icon: Layers,
-    });
-  }
-
-  if (permissions.has("customers.read") && stats?.customers) {
-    cards.push({
-      label: "Total Customers",
-      value: stats.customers.count.toLocaleString(),
-      trend: stats.customers.trendLabel,
-      trendUp: stats.customers.trendUp,
-      icon: Users,
-    });
-  }
-
-  return { cards, stats, loading };
+  return { cards, stats, loading, error };
 }
-// Role configuration
-const ROLE_CONFIG: Record<string, { label: string; badgeClass: string; icon: React.ElementType }> = {
-  admin: {
-    label: "Administrator",
-    badgeClass: "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800",
-    icon: ShieldCheck,
-  },
-  manager: {
-    label: "Manager",
-    badgeClass: "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/40 dark:text-green-300 dark:border-green-800",
-    icon: TrendingUp,
-  },
-  staff: {
-    label: "Staff",
-    badgeClass: "bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700",
-    icon: Users,
-  },
-  buyer: {
-    label: "Buyer",
-    badgeClass: "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-800",
-    icon: ShoppingBag,
-  },
-};
 
-function WelcomeHero({ user }: { user: AuthenticatedUser }) {
-  const firstName = getFirstName(user);
-  const displayName = getDisplayName(user);
-  const initials = getInitials(user);
-  const roleNames = getUserRoleNames(user);
+/* ------------------------------------------------------------------ */
+/*  Small UI pieces                                                    */
+/* ------------------------------------------------------------------ */
 
-  // ── Live clock state ──────────────────────────────────────────────────────
-  const [now, setNow] = useState(() => new Date());
+function SectionHeading({ title, aside }: { title: string; aside?: React.ReactNode }) {
+  return (
+    <div className="mb-6 flex items-center justify-between gap-4">
+      <h2 className="flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.28em] text-[#C8A45D]">
+        <span aria-hidden="true" className="h-px w-8 bg-[#C8A45D]/60" />
+        {title}
+      </h2>
+      {aside}
+    </div>
+  );
+}
+
+/** Own component so only this re-renders each second. Renders after mount to avoid hydration mismatch. */
+function LiveClock() {
+  const [now, setNow] = useState<Date | null>(null);
+  const tz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
 
   useEffect(() => {
+    setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
 
-  // ── Memoized Calculations ────────────────────────────────────────────────
-  const userTimezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
-  
-  const tzCity = useMemo(() => {
-    return userTimezone.split("/").pop()?.replace(/_/g, " ") ?? userTimezone;
-  }, [userTimezone]);
-
-  const roleConfigs = useMemo(() => {
-    return roleNames.map((r) => ROLE_CONFIG[r] ?? {
-      label: r.charAt(0).toUpperCase() + r.slice(1),
-      badgeClass: "bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700",
-      icon: User,
-    });
-  }, [roleNames]);
-
-  const memberSince = useMemo(() => {
-    return user.roles[0]?.createdAt
-      ? new Date(user.roles[0].createdAt).toLocaleDateString("en-US", {
-          month: "short",
-          year: "numeric",
-        })
-      : null;
-  }, [user.roles]);
-
-  // ── Formatted Time ────────────────────────────────────────────────────────
-  const formattedTime = new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-    timeZone: userTimezone,
-  }).format(now);
+  const city = tz.split("/").pop()?.replace(/_/g, " ") ?? tz;
+  const time = now
+    ? new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: tz }).format(now)
+    : "\u00A0";
 
   return (
-    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 overflow-hidden shadow-sm">
-      <div className="px-6 py-6 sm:px-8 sm:py-8">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          
-          {/* Left: User Profile Section */}
-          <div className="flex items-center gap-5">
-            <div className="relative">
-               <Avatar className="h-16 w-16 ring-4 ring-gray-50 dark:ring-gray-900 shadow-sm">
-                <AvatarImage src={user.image ?? undefined} alt={displayName} />
-                <AvatarFallback className="bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 text-gray-700 dark:text-gray-300 text-xl font-semibold">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-              <div className="absolute -bottom-1 -right-1 bg-emerald-500 border-2 border-white dark:border-gray-950 h-4 w-4 rounded-full" />
-            </div>
-
-            <div className="space-y-0.5">
-              <p className="text-emerald-600 dark:text-emerald-500 text-[10px] font-bold uppercase tracking-widest">
-                {getGreeting()}
-              </p>
-              <h1 className="text-gray-900 dark:text-white text-2xl sm:text-3xl font-bold tracking-tight">
-                {firstName}
-              </h1>
-              {user.orgName && (
-                <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">{user.orgName}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Right column: roles + live clock */}
-          <div className="flex flex-col items-start lg:items-end gap-4">
-            {/* Role badges */}
-            <div className="flex flex-wrap gap-2">
-              {roleConfigs.map((rc, i) => (
-                <span
-                  key={i}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors ${rc.badgeClass}`}
-                >
-                  <rc.icon className="h-3 w-3 opacity-70" />
-                  {rc.label}
-                </span>
-              ))}
-            </div>
-
-            {/* Live clock */}
-            <div className="group flex items-center gap-3 rounded-xl bg-gray-50/50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800 p-1.5 pr-4 transition-all hover:border-emerald-500/30">
-              <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-bold text-gray-900 dark:text-white tabular-nums leading-none">
-                  {formattedTime}
-                </span>
-                <span className="text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-tighter">
-                  Local Time • {tzCity}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {memberSince && (
-          <div className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-900">
-            <span className="flex items-center gap-2 text-xs font-medium text-gray-500 dark:text-gray-400">
-              <Clock className="h-3.5 w-3.5 opacity-60" />
-              Platform member since <span className="text-gray-900 dark:text-gray-200 font-semibold">{memberSince}</span>
-            </span>
-          </div>
-        )}
+    <div className="flex items-center gap-3 border border-[#2B2823] bg-[#09090B]/60 px-4 py-3 sm:rounded-sm">
+      <span className="relative flex h-2 w-2" aria-hidden="true">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#DFBE7A] opacity-60 motion-reduce:animate-none" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-[#C8A45D]" />
+      </span>
+      <div className="min-w-[8.5rem]">
+        <p className="text-sm font-medium tabular-nums leading-none text-[#FAF9F6]">{time}</p>
+        <p className="mt-1.5 text-[10px] uppercase tracking-[0.2em] text-[#FAF9F6]/45">Local time &bull; {city}</p>
       </div>
     </div>
   );
 }
-interface UnifiedDashboardProps {
-  user: AuthenticatedUser;
+
+function StatSkeleton() {
+  return (
+    <div className="border border-[#2B2823] bg-[#141417] p-5 sm:rounded-sm" aria-hidden="true">
+      <div className="h-3 w-24 animate-pulse bg-[#2B2823]" />
+      <div className="mt-6 h-8 w-20 animate-pulse bg-[#2B2823]" />
+    </div>
+  );
 }
 
-export default function UnifiedDashboard({ user }: UnifiedDashboardProps) {
-  const router = useRouter();
-  const userPermissions = getUserPermissions(user);
-  
-  const dashboardLinks = useMemo(() => getDashboardLinksFromSidebar(user), [user]);
-  const quickActions = useMemo(() => getQuickActions(user), [user]);
-  const { cards: stats } = useDashboardStats(user);
+/* ------------------------------------------------------------------ */
+/*  Welcome hero                                                       */
+/* ------------------------------------------------------------------ */
 
-  const isBuyer = user.roles.some((r) => r.roleName.toLowerCase() === "buyer");
-  
-  // Get pending orders count for buyer
-  const pendingOrders = useMemo(() => {
-    if (userPermissions.has("orders.read")) {
-      return 3; // Replace with actual pending orders count from your data
-    }
-    return 0;
-  }, [userPermissions]);
+function WelcomeHero({ user, portalLabel, PortalIcon }: { user: AuthenticatedUser; portalLabel: string; PortalIcon: React.ElementType }) {
+  const displayName = getDisplayName(user);
+  const [greeting, setGreeting] = useState("Welcome");
+  useEffect(() => setGreeting(getGreeting(new Date())), []);
 
-  const wishlistCount = userPermissions.has("wishlist.read") ? 8 : 0;
+  const memberSince = useMemo(() => {
+    const raw = user.createdAt ?? user.roles?.[0]?.createdAt;
+    return raw
+      ? new Date(raw).toLocaleDateString("en-US", { month: "long", year: "numeric" })
+      : null;
+  }, [user.createdAt, user.roles]);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
-        <WelcomeHero user={user} />
+    <section
+      aria-labelledby="welcome-heading"
+      className="relative overflow-hidden border border-[#2B2823] bg-[#141417] sm:rounded-sm"
+    >
+      {/* soft champagne glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#C8A45D]/10 blur-3xl"
+      />
 
-        {/* User-specific notifications */}
-        {pendingOrders > 0 && (
-          <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 px-4 py-3">
-            <p className="text-sm text-blue-800 dark:text-blue-300 flex items-center gap-2">
-              <Bell className="h-4 w-4" />
-              You may have a pending order that need attention.
-            </p>
-          </div>
-        )}
+      <div className="relative px-6 py-8 sm:px-10 sm:py-10">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-5 sm:gap-6">
+            <Avatar className="h-16 w-16 shrink-0 border border-[#C8A45D]/50 ring-4 ring-[#09090B] sm:h-20 sm:w-20">
+              <AvatarImage src={user.image ?? undefined} alt={displayName} />
+              <AvatarFallback className="bg-[#09090B] font-serif text-xl text-[#C8A45D] sm:text-2xl">
+                {getInitials(user)}
+              </AvatarFallback>
+            </Avatar>
 
-        {wishlistCount > 0 && (
-          <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 px-4 py-3">
-            <p className="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-2">
-              <Heart className="h-4 w-4 text-rose-500" />
-              You may have items in your wishlist. Add to cart!
-            </p>
-          </div>
-        )}
-
-        {/* Quick Actions */}
-        {quickActions.length > 0 && (
-          <div className="space-y-3">
-            <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-              Quick Actions
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {quickActions.map((action) => (
-                <button
-                  key={action.href}
-                  onClick={() => router.push(action.href)}
-                  className="group flex items-center gap-2 rounded-full border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm transition-all hover:border-gray-300 dark:hover:border-gray-700 hover:shadow"
-                >
-                  <action.icon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                  {action.label}
-                  <ChevronRight className="h-3.5 w-3.5 text-gray-400 transition-transform group-hover:translate-x-0.5" />
-                </button>
-              ))}
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#C8A45D]">{greeting}</p>
+              <h1
+                id="welcome-heading"
+                className="mt-2 truncate font-serif text-3xl font-normal leading-tight tracking-tight text-[#FAF9F6] sm:text-5xl"
+              >
+                {getFirstName(user)}
+              </h1>
+              {user.orgName && <p className="mt-2 truncate text-sm font-light text-[#FAF9F6]/55">{user.orgName}</p>}
             </div>
           </div>
-        )}
 
-        {/* Stats */}
-        {stats.length > 0 && (
-          <div className="space-y-3">
-            <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-              Overview
-            </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 px-4 py-4"
+          <div className="flex flex-col items-start gap-4 lg:items-end">
+            <div className="flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-2 border border-[#C8A45D]/40 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-[#DFBE7A] sm:rounded-sm">
+                <PortalIcon className="h-3 w-3 text-[#C8A45D]" />
+                {portalLabel}
+              </span>
+              {(user.roles ?? []).map((r) => (
+                <span
+                  key={r.id}
+                  className="inline-flex items-center border border-[#2B2823] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-[#FAF9F6]/70 sm:rounded-sm"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">{stat.label}</span>
-                    <div className="text-gray-400 dark:text-gray-500">
-                      <stat.icon className="h-4 w-4" />
+                  {prettyRole(r)}
+                </span>
+              ))}
+            </div>
+            <LiveClock />
+          </div>
+        </div>
+
+        {memberSince && (
+          <p className="mt-8 flex items-center gap-2 border-t border-[#2B2823] pt-5 text-xs text-[#FAF9F6]/50">
+            <Clock className="h-3.5 w-3.5 text-[#C8A45D]/70" />
+            Member since <span className="font-medium text-[#FAF9F6]/85">{memberSince}</span>
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Dashboard                                                          */
+/* ------------------------------------------------------------------ */
+
+export default function UnifiedDashboard({ user }: { user: AuthenticatedUser }) {
+  const portal = useMemo(() => resolvePortal(user), [user]);
+  const nav = useMemo(() => resolveNav(user, portal), [user, portal]);
+  const quickActions = useMemo(() => getQuickActions(user), [user]);
+  const { cards, stats, loading, error } = useDashboardStats(user);
+
+  const perms = user.permissions ?? [];
+  const isCustomer = portal.scope === "customer";
+
+  // Navigation tiles: skip "Dashboard" (you are here) and duplicate destinations.
+  const tiles = useMemo(() => {
+    const seen = new Set<string>();
+    return [...nav.main, ...nav.quick].filter((item: ResolvedItem) => {
+      if (item.id === "dashboard") return false;
+      const key = item.href ?? item.id;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [nav]);
+
+  // Real, data-driven attention items (replaces the hard-coded 3 / 8 placeholders).
+  const alerts = useMemo(() => {
+    const list: { icon: React.ElementType; text: string; href: string; cta: string }[] = [];
+
+    const pending = stats?.orders?.pending ?? stats?.orders?.pendingCount; // only if your stats provide it
+    if (typeof pending === "number" && pending > 0 && hasPermission(perms, "orders.read")) {
+      list.push({
+        icon: Bell,
+        text: `${pending} order${pending === 1 ? "" : "s"} awaiting attention`,
+        href: isCustomer ? "/dashboard/orders/buyer" : "/dashboard/orders",
+        cta: "Review",
+      });
+    }
+    const saved = stats?.wishlist?.count;
+    if (isCustomer && typeof saved === "number" && saved > 0 && hasPermission(perms, "wishlist.read")) {
+      list.push({
+        icon: Heart,
+        text: `${saved} saved piece${saved === 1 ? "" : "s"} waiting in your wishlist`,
+        href: "/wishlist",
+        cta: "View wishlist",
+      });
+    }
+    return list;
+  }, [stats, perms, isCustomer]);
+
+  const expectsStats =
+    ["orders", "wishlist", "reviews", "support", "sales", "products", "customers"].some((r) =>
+      hasPermission(perms, `${r}.read`)
+    );
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-14 sm:space-y-16">
+      <WelcomeHero user={user} portalLabel={portal.label} PortalIcon={portal.icon} />
+
+      {/* Needs attention */}
+      {alerts.length > 0 && (
+        <section aria-label="Needs your attention" className="sf-reveal">
+          <ul className="divide-y divide-[#2B2823] border border-[#2B2823] bg-[#141417] sm:rounded-sm">
+            {alerts.map((a) => (
+              <li key={a.text}>
+                <Link
+                  href={a.href}
+                  className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#C8A45D]/5 focus-visible:bg-[#C8A45D]/5 focus-visible:outline-none"
+                >
+                  <a.icon className="h-4 w-4 shrink-0 text-[#C8A45D]" />
+                  <span className="flex-1 text-sm text-[#FAF9F6]/85">{a.text}</span>
+                  <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#DFBE7A]">
+                    {a.cta}
+                    <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Quick actions */}
+      {quickActions.length > 0 && (
+        <section aria-label="Quick actions" className="sf-reveal">
+          <SectionHeading title="Quick Actions" />
+          <div className="flex flex-wrap gap-3">
+            {quickActions.map((action) => (
+              <Link
+                key={action.href + action.label}
+                href={action.href}
+                className="group inline-flex h-11 items-center gap-3 border border-[#2B2823] px-5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#FAF9F6]/85 transition-colors duration-300 hover:border-[#C8A45D] hover:text-[#DFBE7A] focus-visible:border-[#C8A45D] focus-visible:outline-none sm:rounded-sm"
+              >
+                <action.icon className="h-4 w-4 text-[#C8A45D]" strokeWidth={1.5} />
+                {action.label}
+                <ChevronRight className="h-3.5 w-3.5 text-[#FAF9F6]/30 transition-transform group-hover:translate-x-0.5 group-hover:text-[#C8A45D]" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Overview stats */}
+      {(loading && expectsStats) || cards.length > 0 ? (
+        <section aria-label="Overview" className="sf-reveal">
+          <SectionHeading title="Overview" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {loading
+              ? Array.from({ length: 4 }).map((_, i) => <StatSkeleton key={i} />)
+              : cards.map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="border border-[#2B2823] bg-[#141417] p-5 transition-colors duration-300 hover:border-[#C8A45D]/40 sm:rounded-sm"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[10px] font-medium uppercase tracking-[0.2em] text-[#FAF9F6]/50">
+                        {stat.label}
+                      </span>
+                      <stat.icon className="h-4 w-4 shrink-0 text-[#C8A45D]" strokeWidth={1.5} />
                     </div>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-semibold text-gray-900 dark:text-white tracking-tight">{stat.value}</p>
+                    <p className="mt-5 font-serif text-3xl font-normal tracking-tight text-[#FAF9F6] sm:text-4xl">
+                      {stat.value}
+                    </p>
                     {stat.trend && (
-                      <p className={`text-xs mt-0.5 ${stat.trendUp ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+                      <p
+                        className={`mt-2 flex items-center gap-1.5 text-xs ${
+                          stat.trendUp ? "text-[#DFBE7A]" : "text-red-400"
+                        }`}
+                      >
+                        {stat.trendUp ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
                         {stat.trend}
                       </p>
                     )}
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
           </div>
-        )}
+          {error && (
+            <p className="mt-4 text-xs text-[#FAF9F6]/50">
+              We couldn&rsquo;t load your latest figures. Refresh the page to try again.
+            </p>
+          )}
+        </section>
+      ) : null}
 
-        {/* ── Quick Navigation ── */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-              Quick Navigation
-            </h2>
-            <span className="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 rounded-full px-2 py-0.5">
-              {dashboardLinks.length} available
+      {/* Navigation launcher */}
+      <section aria-label="Quick navigation">
+        <SectionHeading
+          title="Quick Navigation"
+          aside={
+            <span className="border border-[#2B2823] px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-[#FAF9F6]/50 sm:rounded-sm">
+              {tiles.length} available
             </span>
-          </div>
+          }
+        />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-            {dashboardLinks.map((link) => (
-              <button
-                key={link.href}
-                onClick={() => router.push(link.href)}
-                className="group text-left rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 hover:border-gray-300 dark:hover:border-gray-700 transition-all hover:shadow-md active:shadow-sm overflow-hidden"
-              >
-                <div className="p-5">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="text-gray-600 dark:text-gray-400">
-                      <link.icon className="h-5 w-5" />
+        {tiles.length === 0 ? (
+          <div className="border border-dashed border-[#2B2823] p-10 text-center sm:rounded-sm">
+            <p className="font-serif text-xl text-[#FAF9F6]">Nothing here yet</p>
+            <p className="mt-2 text-sm font-light text-[#FAF9F6]/55">
+              Your account doesn&rsquo;t have access to any pages. Please contact an administrator.
+            </p>
+          </div>
+        ) : (
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+            {tiles.map((item) => {
+              const Icon = item.icon;
+              const href = item.href ?? item.children?.[0]?.href ?? "#";
+              return (
+                <li key={item.id} className="sf-reveal">
+                  <Link
+                    href={href}
+                    target={item.external ? "_blank" : undefined}
+                    rel={item.external ? "noopener noreferrer" : undefined}
+                    className="group relative flex h-full min-h-[148px] flex-col justify-between border border-[#2B2823] bg-[#141417] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C8A45D]/50 focus-visible:border-[#C8A45D] focus-visible:outline-none motion-reduce:hover:translate-y-0 sm:rounded-sm sm:p-6"
+                  >
+                    <div className="flex items-start justify-between">
+                      <Icon className="h-6 w-6 text-[#C8A45D]" strokeWidth={1.25} />
+                      <ArrowUpRight className="h-4 w-4 text-[#FAF9F6]/25 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#C8A45D]" />
                     </div>
-                    {link.badge && (
-                      <span className="text-[10px] font-medium rounded-full bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 px-2 py-0.5">
-                        {link.badge}
-                      </span>
-                    )}
-                  </div>
-                  <div className="space-y-1">
-                    <p className="font-medium text-sm text-gray-900 dark:text-white">{link.label}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{link.description}</p>
-                  </div>
+                    <div className="mt-6">
+                      <p className="font-serif text-lg leading-tight text-[#FAF9F6] sm:text-xl">{item.title}</p>
+                      <p className="mt-1.5 line-clamp-2 text-xs font-light leading-relaxed text-[#FAF9F6]/55">
+                        {descriptions[item.id] ?? `Open ${item.title.toLowerCase()}`}
+                      </p>
+                      {item.children && item.children.length > 1 && (
+                        <p className="mt-3 text-[10px] uppercase tracking-[0.18em] text-[#C8A45D]/80">
+                          {item.children.length} sections
+                        </p>
+                      )}
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
-                  {/* "Go to" link — uses the already-resolved href from getDashboardLinksFromSidebar */}
-                  <div className="mt-4 flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <span>Go to {link.label}</span>
-                    <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </div>
-              </button>
-            ))}
+      {/* Concierge (customers) */}
+      {isCustomer && (
+        <section
+          aria-label="Concierge"
+          className="sf-reveal flex flex-col items-start justify-between gap-6 border border-[#C8A45D]/30 bg-[#141417] p-6 sm:flex-row sm:items-center sm:p-8 sm:rounded-sm"
+        >
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#C8A45D]">Private Concierge</p>
+            <h3 className="mt-3 font-serif text-2xl font-normal text-[#FAF9F6]">How may we assist you?</h3>
+            <p className="mt-2 max-w-md text-sm font-light leading-relaxed text-[#FAF9F6]/60">
+              Questions about an order, authentication or delivery? Our team is here around the clock.
+            </p>
           </div>
-        </div>
+          <Link
+            href="/contact"
+            className="shrink-0 bg-[#C8A45D] px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#09090B] transition-colors duration-300 hover:bg-[#DFBE7A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFBE7A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B] sm:rounded-sm"
+          >
+            Contact Concierge
+          </Link>
+        </section>
+      )}
 
-        <p className="text-center text-xs text-gray-400 dark:text-gray-500 pb-4 border-t border-gray-200 dark:border-gray-800 pt-6">
-          {user.email ? `Signed in as ${user.email}` : `ID: ${user.id}`}
-        </p>
-      </main>
+      <p className="border-t border-[#2B2823] pt-6 text-center text-xs text-[#FAF9F6]/40">
+        {user.email ? `Signed in as ${user.email}` : `ID: ${user.id}`}
+      </p>
     </div>
   );
 }

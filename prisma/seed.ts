@@ -1,4 +1,7 @@
-import { adminPermissions, buyerPermissions } from "@/config/permissions";
+//import { adminPermissions, buyerPermissions } from "../config/permissions"; 
+// We deleted the import of adminPermissions and buyerPermissions because they are permissions.ts file was updated
+
+// So to use this file for initial seeding, we will define the permissions here directly.
 import { db } from "./db";
 import bcrypt from "bcryptjs";
 
@@ -13,7 +16,7 @@ const userPermissions = [
   "orders.create",
 ];
 
-async function cleanDatabase() {
+/* async function cleanDatabase() {
   console.log("Cleaning up existing data...");
   try {
     await db.$transaction(async (tx) => {
@@ -48,17 +51,17 @@ async function cleanDatabase() {
     console.error("Error during cleanup:", error);
     throw error;
   }
-}
+} */
 
-async function seedDatabase() {
+/* async function seedDatabase() {
   try {
     console.log("Starting to seed new data...");
 
     console.log("Creating organisation...");
     const org = await db.organisation.create({
       data: {
-        name: "Haelolabs",
-        slug: "haelolabs",
+        name: "Biomatrixlabs",
+        slug: "Biomatrixlabs",
       },
     });
 
@@ -157,7 +160,7 @@ async function seedDatabase() {
 async function main() {
   console.log("Starting database seed process...");
   try {
-    await cleanDatabase();
+    // await cleanDatabase();
     await seedDatabase();
     console.log("Database seeding completed successfully!");
   } catch (error) {
@@ -173,4 +176,4 @@ main()
   })
   .finally(async () => {
     await db.$disconnect();
-  });
+  }); */

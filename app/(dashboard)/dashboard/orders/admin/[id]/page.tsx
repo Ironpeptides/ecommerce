@@ -7,14 +7,16 @@ import { Separator } from "@/components/ui/separator";
 import { AdminOrderActions } from "@/components/orders/AdminOrderActions";
 import { OrderTimeline } from "@/components/orders/OrderTimeline";
 import { ShipmentPanel } from "@/components/orders/ShipmentPanel";
+import { requirePermission } from "@/lib/auth/guards.server";
 import Image from "next/image";
+import { hasPermission } from "@/config/permissions";
 
 const ORDER_STATUS_STYLES: Record<string, string> = {
   PENDING:    "bg-yellow-500/10 text-yellow-600 border-yellow-500/30",
   CONFIRMED:  "bg-blue-500/10 text-blue-600 border-blue-500/30",
   PROCESSING: "bg-blue-500/10 text-blue-600 border-blue-500/30",
   SHIPPED:    "bg-indigo-500/10 text-indigo-600 border-indigo-500/30",
-  DELIVERED:  "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
+  DELIVERED:  "bg-[#C8A45D]/10 text-[#C8A45D] border-[#C8A45D]/30",
   CANCELLED:  "bg-red-500/10 text-red-600 border-red-500/30",
   REFUNDED:   "bg-orange-500/10 text-orange-600 border-orange-500/30",
 };
@@ -27,6 +29,10 @@ export default async function AdminOrderDetailPage({
 }: {
   params: Promise<{ id: string }>; // 1. Update the type to a Promise
 }) {
+  const user = await requirePermission("orders.read");
+  const canUpdateOrder = hasPermission(user.permissions, "orders.update");
+  const canSeePii = hasPermission(user.permissions, "orders.read.pii");
+
   const resolvedParams = await params; // 2. Await the params
   const id = resolvedParams.id;
 
@@ -138,7 +144,7 @@ export default async function AdminOrderDetailPage({
                 </div>
               )}
               {order.discountAmount > 0 && (
-                <div className="flex justify-between text-sm text-emerald-600">
+                <div className="flex justify-between text-sm text-[#C8A45D]">
                   <span>Discount {order.couponCode && `(${order.couponCode})`}</span>
                   <span>-{usd(order.discountAmount)}</span>
                 </div>
@@ -174,7 +180,8 @@ export default async function AdminOrderDetailPage({
         <div className="space-y-6">
 
           {/* Admin actions */}
-          <AdminOrderActions order={order} />
+          {/* Admin actions */}
+           {canUpdateOrder && <AdminOrderActions order={order} />}
 
           {/* Buyer info */}
           <div className="rounded-xl border bg-card overflow-hidden">

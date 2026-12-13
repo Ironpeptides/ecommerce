@@ -26,9 +26,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Haelo Labs | Premium Research Peptides",
     description: "Research-grade peptides with full analytical documentation. ISO-certified, third-party tested.",
-    url: "https://haelolabs.com",
+    url: "https://Biomatrixlabs.com",
     siteName: "Haelo Labs",
-    images: [{ url: "https://haelolabs.com/og-image.jpg", width: 1200, height: 630 }],
+    images: [{ url: "https://Biomatrixlabs.com/og-image.jpg", width: 1200, height: 630 }],
     locale: "en_US",
     type: "website",
   },
@@ -36,10 +36,10 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Haelo Labs | Premium Research Peptides",
     description: "Research-grade peptides with 99.6% purity. ISO-certified lab.",
-    images: ["https://haelolabs.com/og-image.jpg"],
+    images: ["https://Biomatrixlabs.com/og-image.jpg"],
   },
   alternates: {
-    canonical: "https://haelolabs.com",
+    canonical: "https://Biomatrixlabs.com",
   },
   robots: {
     index: true,
@@ -103,7 +103,7 @@ const reviews: Review[] = [
     name: "Ani",
     platform: "google",
     rating: 5,
-    text: "Absolutely love the quality and fast shipping! Highly recommended.Haelolabs to the world!",
+    text: "Absolutely love the quality and fast shipping! Highly recommended.Biomatrixlabs to the world!",
     avatarUrl: "https://lh6ptlb953.ufs.sh/f/otE6z0gvCqP3W23ZsXCa1dQmJEszHpX36hT2qUxDFiuAVrLG",
     date: "2 weeks ago",
   },

@@ -38,7 +38,7 @@ export default function AboutPage() {
         <div className="relative z-20 container max-w-7xl mx-auto px-4 h-full flex flex-col justify-center">
           <div className="max-w-2xl">
             <h1 className="text-5xl md:text-6xl font-bold text-white mb-4 uppercase tracking-tight">
-              About {/* <span className="text-gray-400">Haelolabs</span> */}
+              About {/* <span className="text-gray-400">Biomatrixlabs</span> */}
             </h1>
             <p className="text-xl text-gray-300 leading-relaxed">
               Analytical-grade research compounds delivered with integrity, transparency, and scientific rigor.
@@ -231,7 +231,7 @@ export default function AboutPage() {
         {/* Footer Legal Disclaimer */}
         <div className="border-t border-white/10 mt-16 pt-8 text-center text-xs text-gray-500">
           <p>
-            Haelolabs supplies research compounds exclusively for in-vitro laboratory applications.
+            Biomatrixlabs supplies research compounds exclusively for in-vitro laboratory applications.
             Not for human consumption or clinical use.
           </p>
         </div>

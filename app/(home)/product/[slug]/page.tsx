@@ -6,8 +6,8 @@ import { ProductClient } from "./product-client";
 type RawProduct = NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>;
 type RawRelated = Awaited<ReturnType<typeof getRelatedProducts>>[number];
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://haelolabs.com";
-const SITE_NAME = "Haelolabs";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://Biomatrixlabs.com";
+const SITE_NAME = "Biomatrixlabs";
 
 // TODO: confirm actual Prisma field names. `molarMass` / `formula` aren't on
 // RawProduct's inferred type — either the schema field is named differently
@@ -175,8 +175,8 @@ export async function generateMetadata({
       title: `${product.name} | ${SITE_NAME}`,
       description,
       images: imageUrl ? [imageUrl] : [],
-      site: "@haelolabs",
-      creator: "@haelolabs",
+      site: "@Biomatrixlabs",
+      creator: "@Biomatrixlabs",
     },
   };
 }

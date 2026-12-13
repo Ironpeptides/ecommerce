@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import DataTable from "@/components/DataTableComponents/DataTable";
 import TableHeader from "@/components/dashboard/Tables/TableHeader";
 import React from "react";

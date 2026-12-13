@@ -2,9 +2,9 @@
 import { FileWarning, RefreshCw, Package, Clock, AlertCircle } from "lucide-react";
 
 export const metadata = {
-  title: "Refund & Return Policy | Haelolabs",
+  title: "Refund & Return Policy | Biomatrixlabs",
   description:
-    "Returns, refunds, claims, and quality assurance for research peptide products at Haelolabs.",
+    "Returns, refunds, claims, and quality assurance for research peptide products at Biomatrixlabs.",
 };
 
 export default function RefundPolicyPage() {

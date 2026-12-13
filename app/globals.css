@@ -283,3 +283,44 @@ body {
 .duration-700 {
   animation-duration: 700ms;
 }
+
+.dashboard-luxury {
+  color-scheme: dark;
+
+  --background: 240 10% 4%;            /* obsidian  #09090B */
+  --foreground: 43 33% 97%;            /* ivory     #FAF9F6 */
+
+  --card: 240 7% 8%;                   /* onyx      #141417 */
+  --card-foreground: 43 33% 97%;
+  --popover: 240 7% 8%;
+  --popover-foreground: 43 33% 97%;
+
+  --primary: 40 49% 57%;               /* champagne #C8A45D */
+  --primary-foreground: 240 10% 4%;
+
+  --secondary: 240 6% 11%;
+  --secondary-foreground: 43 33% 97%;
+
+  --muted: 240 6% 11%;
+  --muted-foreground: 40 8% 62%;
+
+  --accent: 40 30% 14%;
+  --accent-foreground: 40 60% 70%;     /* luminous gold #DFBE7A */
+
+  --destructive: 0 62% 48%;
+  --destructive-foreground: 43 33% 97%;
+
+  --border: 38 10% 15%;                /* hairline  #2B2823 */
+  --input: 38 10% 15%;
+  --ring: 40 49% 57%;
+
+  --radius: 0.25rem;                   /* sharper corners = more editorial */
+}
+
+/* Optional polish: serif headings and calm focus rings inside the dashboard */
+.dashboard-luxury h1,
+.dashboard-luxury h2 {
+  font-family: var(--font-serif, ui-serif, Georgia, serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}

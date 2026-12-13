@@ -3,9 +3,9 @@ import { getOrdersByStatus, getOrdersAwaitingApproval } from "@/actions/ordersEc
 import { BaseTable } from "@/components/dashboard/Tables/BaseTable";
 import { columns } from "./columns";
 import { Badge } from "@/components/ui/badge";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/config/auth";
 import { redirect } from "next/navigation";
+import { requirePermission } from "@/lib/auth/guards.server";
+import { hasPermission } from "@/config/permissions";
 
 const TABS = ["all", "pending", "shipped", "completed", "refunds", "awaiting-approval"] as const;
 
@@ -24,18 +24,14 @@ const TAB_META: Record<
   },
 };
 
-function isBuyer(user: any): boolean {
-  if (Array.isArray(user?.roles)) {
-    return user.roles.some((r: { roleName: string }) => r.roleName === "buyer");
-  }
-  return user?.permissions?.includes("cart.read") ?? false;
-}
-
 export default async function OrdersPage() {
-  const session = await getServerSession(authOptions);
+  const user = await requirePermission("orders.read.own");
 
-  if (!session) redirect("/login");
-  if (isBuyer(session.user)) redirect("/dashboard/orders/buyer");
+  // ── CHANGED ── buyers hold `.own` but not `.all` — send them to their view.
+  // Staff/manager/admin hold all-scope `orders.read` and fall through.
+  if (!hasPermission(user.permissions, "orders.read")) {
+    redirect("/dashboard/orders/buyer");
+  }
 
   const [all, pending, shipped, completed, refunds, awaitingApproval] =
     await Promise.all([
@@ -98,6 +94,3 @@ export default async function OrdersPage() {
     </div>
   );
 }
-
-// 
-

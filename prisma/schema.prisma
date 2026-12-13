@@ -44,6 +44,7 @@ model Role {
   orgId        String?
   organisation Organisation? @relation(fields: [orgId], references: [id], onDelete: Cascade)
   users        User[]        @relation("UserRoles")
+  isSystem Boolean @default(false)
 
   @@index([roleName])
 }

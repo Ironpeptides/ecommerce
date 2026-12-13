@@ -1,341 +1,196 @@
 "use client";
-import React, { useState } from "react";
+
+// components/dashboard/Sidebar.tsx — desktop (lg+) sidebar. Mobile uses MobileNav.
+
+import React, { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import {
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Plus,
-  ShoppingCart,
-  Heart,
-  Star,
-  Package,
-  User,
-  HeadphonesIcon,
-  ShoppingBag,
-  LayoutGrid,
-  Users,
-  CircleDollarSign,
-} from "lucide-react";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import { usePathname, useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
-import Logo from "../global/Logo";
-import { ISidebarLink, sidebarLinks } from "@/config/sidebar2";
+import { ChevronRight, LogOut } from "lucide-react";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
-import { NotificationMenu } from "../NotificationMenu";
-import { UserDropdownMenu } from "../UserDropdownMenu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getInitials } from "@/lib/generateInitials";
+import type { ResolvedItem } from "@/config/dashboard-nav";
+import { useDashboardNav, type DashboardNav } from "./use-dashboard-nav";
+import { Wordmark } from "./wordmark";
 
-const buyerSidebarLinks: ISidebarLink[] = [
-  {
-    title: "My Orders",
-    href: "/dashboard/orders/buyer",
-    icon: Package,
-    permission: "orders.read",
-    dropdown: false,
-  },
-  {
-    title: "Wishlist",
-    href: "/wishlist",
-    icon: Heart,
-    permission: "wishlist.read",
-    dropdown: false,
-  },
-  {
-    title: "Cart",
-    href: "/cart",
-    icon: ShoppingCart,
-    permission: "cart.read",
-    dropdown: false,
-  },
-  {
-    title: "Checkout",
-    href: "/cart",
-    icon: ShoppingBag,
-    permission: "checkout.read",
-    dropdown: false,
-  },
-   {
-      title: "Affiliate Program",
-      icon: CircleDollarSign,
-      dropdown: true,
-      href: "/dashboard/affiliate",
-      permission: "affiliate.read",
-      dropdownMenu: [
-        {
-          title: "All Affiliates",
-          href: "/dashboard/affiliate",
-          permission: "affiliate.read",
-        },
-        {
-          title: "Customers",
-          href: "/dashboard/affiliate?tab=customers",
-          permission: "customers.read",
-        },
-        {
-          title: "Transactions",
-          href: "/dashboard/affiliate?tab=transactions",
-          permission: "affiliate.read",
-        },
-      ],
-    },
-  {
-    title: "My Reviews",
-    href: "/dashboard/reviews",
-    icon: Star,
-    permission: "reviews.read",
-    dropdown: false,
-  },
-  {
-    title: "Support",
-    href: "/contact",
-    icon: HeadphonesIcon,
-    permission: "support.read",
-    dropdown: false,
-  },
-  {
-    title: "Profile",
-    href: "/dashboard/profile",
-    icon: User,
-    permission: "profile.read",
-    dropdown: false,
-  },
-  {
-    title: "Browse Store",
-    href: "/",
-    icon: LayoutGrid,
-    permission: "categories.read",
-    dropdown: false,
-  },
-];
+const rowBase =
+  "group relative flex min-h-11 w-full items-center gap-3 px-3 text-[12px] font-medium uppercase tracking-[0.16em] " +
+  "transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8A45D]/60 sm:rounded-sm";
+const rowActive = "bg-[#C8A45D]/10 text-[#DFBE7A]";
+const rowIdle = "text-[#FAF9F6]/60 hover:bg-[#FAF9F6]/[0.04] hover:text-[#FAF9F6]";
 
-interface SidebarProps {
-  session: Session;
-  notifications?: Notification[];
+function ActiveBar({ active }: { active: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute inset-y-2 left-0 w-0.5 bg-[#C8A45D] transition-opacity duration-200 ${
+        active ? "opacity-100" : "opacity-0"
+      }`}
+    />
+  );
 }
 
-interface PortalDetails {
-  label: string;
-  icon: React.ReactNode;
-  className: string;
-  sectionLabel: string;
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="px-3 pb-3 pt-6 text-[10px] font-medium uppercase tracking-[0.28em] text-[#C8A45D]/80 first:pt-0">
+      {children}
+    </p>
+  );
 }
 
-type PortalKey = 'buyer' | 'affiliate_' | 'admin';
+function NavRow({ item, nav }: { item: ResolvedItem; nav: DashboardNav }) {
+  const Icon = item.icon;
+  const active = nav.isItemActive(item);
+  const hasChildren = !!item.children?.length;
+  const [open, setOpen] = useState(active);
+  const panelId = useId();
 
-function getUserRole(user: Session["user"]): string {
-  if (Array.isArray((user as any).roles) && (user as any).roles.length > 0) {
-    return (user as any).roles[0].roleName as string;
-  }
-  if ((user as any).permissions?.includes("cart.read")) return "buyer";
-  return "admin";
-}
+  // Auto-open the group that contains the current page.
+  useEffect(() => {
+    if (active) setOpen(true);
+  }, [active]);
 
-const portalConfig = {
-  buyer: {
-    label: "Buyer Portal",
-    icon: <ShoppingBag className="h-3 w-3" />,
-    className: "bg-blue-500/15 border-blue-300/40 text-blue-600 dark:text-blue-400",
-    sectionLabel: "My Account",
-  },
-  affiliate_: {
-    label: "Affiliate Portal",
-    icon: <Users className="h-3 w-3" />,
-    className: "bg-green-500/15 border-green-300/40 text-green-600 dark:text-green-400",
-    sectionLabel: "My Account",
-  },
-  admin: {
-    label: "Admin Portal",
-    icon: <LayoutGrid className="h-3 w-3" />,
-    className: "bg-primary/10 border-primary/20 text-primary",
-    sectionLabel: "Management",
-  },
-} as const satisfies Record<PortalKey, PortalDetails>;
-
-export default function Sidebar({ session, notifications = [] }: SidebarProps) {
-  const router = useRouter();
-  const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
-  const pathname = usePathname();
-  const user = session.user;
-
-  const role = getUserRole(user);
-  const portal = portalConfig[role as keyof typeof portalConfig] ?? portalConfig.admin;
-  const isBuyer = role === "buyer";
-
-  const hasPermission = (permission: string): boolean =>
-    (user as any).permissions?.includes(permission) ?? false;
-
-  const filterSidebarLinks = (links: ISidebarLink[]): ISidebarLink[] =>
-    links
-      .filter((link) => hasPermission(link.permission))
-      .map((link) => ({
-        ...link,
-        dropdownMenu: link.dropdownMenu?.filter((item) =>
-          hasPermission(item.permission)
-        ),
-      }))
-      .filter(
-        (link) =>
-          !link.dropdown || (link.dropdownMenu && link.dropdownMenu.length > 0)
-      );
-
-  const activeLinks: ISidebarLink[] = isBuyer
-    ? buyerSidebarLinks
-    : filterSidebarLinks(sidebarLinks);
-
-  async function handleLogout() {
-    try {
-      await signOut();
-      router.push("/");
-    } catch (error) {
-      console.log(error);
-    }
+  if (!hasChildren) {
+    return (
+      <li>
+        <Link
+          href={item.href ?? "#"}
+          target={item.external ? "_blank" : undefined}
+          rel={item.external ? "noopener noreferrer" : undefined}
+          aria-current={active ? "page" : undefined}
+          className={`${rowBase} ${active ? rowActive : rowIdle}`}
+        >
+          <ActiveBar active={active} />
+          <Icon size={17} strokeWidth={1.5} className={active ? "text-[#C8A45D]" : "text-[#FAF9F6]/45 group-hover:text-[#C8A45D]"} />
+          <span className="flex-1">{item.title}</span>
+        </Link>
+      </li>
+    );
   }
 
   return (
-    <div
-      className={cn(
-        "fixed top-0 left-0 h-full w-[220px] lg:w-[280px] border-r hidden md:block overflow-y-auto",
-        isBuyer ? "bg-blue-50 dark:bg-blue-950/30" : "bg-muted/40"
-      )}
-    >
-      <div className="flex h-full max-h-screen flex-col gap-2">
-        {/* ── Header ── */}
-        <div
-          className={cn(
-            "flex flex-shrink-0 h-14 items-center border-b px-4 lg:h-[60px] lg:px-6",
-            isBuyer
-              ? "bg-blue-100 dark:bg-blue-900/40 border-blue-200 dark:border-blue-800"
-              : ""
-          )}
-        >
-          <Logo href="/dashboard" />
-          <NotificationMenu notifications={notifications} />
-        </div>
+    <li>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className={`${rowBase} ${active ? rowActive : rowIdle}`}
+      >
+        <ActiveBar active={active} />
+        <Icon size={17} strokeWidth={1.5} className={active ? "text-[#C8A45D]" : "text-[#FAF9F6]/45 group-hover:text-[#C8A45D]"} />
+        <span className="flex-1 text-left">{item.title}</span>
+        <ChevronRight
+          size={15}
+          className={`text-[#FAF9F6]/40 transition-transform duration-300 ${open ? "rotate-90 text-[#C8A45D]" : ""}`}
+        />
+      </button>
 
-        {/* ── Role badge ── */}
-        <div
-          className={cn(
-            "mx-4 mt-1 rounded-md border px-3 py-1.5 text-xs font-semibold flex items-center gap-2",
-            portal.className
-          )}
-        >
-          {portal.icon}
+      <div
+        id={panelId}
+        className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
+        // `inert` keeps collapsed links out of the tab order
+        {...(!open ? ({ inert: "" } as any) : {})}
+      >
+        <ul className="ml-[26px] overflow-hidden border-l border-[#2B2823]">
+          {item.children!.map((child, j) => {
+            const childActive = nav.isChildActive(child);
+            return (
+              <li key={`${child.href}-${j}`}>
+                <Link
+                  href={child.href}
+                  aria-current={childActive ? "page" : undefined}
+                  className={`relative flex min-h-9 items-center pl-5 pr-3 text-[12px] tracking-[0.06em] transition-colors duration-200 focus-visible:outline-none focus-visible:text-[#DFBE7A] ${
+                    childActive ? "text-[#DFBE7A]" : "text-[#FAF9F6]/55 hover:text-[#FAF9F6]"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -left-px top-1/2 h-4 w-px -translate-y-1/2 bg-[#C8A45D] transition-opacity ${
+                      childActive ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                  {child.title}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </li>
+  );
+}
+
+export default function Sidebar({ session }: { session: Session }) {
+  const nav = useDashboardNav(session);
+  const { portal } = nav;
+  const PortalIcon = portal.icon;
+  const user = session.user;
+
+  return (
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[280px] flex-col border-r border-[#2B2823] bg-[#09090B] text-[#FAF9F6] lg:flex">
+      <div className="flex h-20 shrink-0 items-center border-b border-[#2B2823] px-7">
+        <Wordmark className="text-xl" />
+      </div>
+
+      {/* Portal badge */}
+      <div className="px-6 pt-6">
+        <div className="flex items-center gap-2.5 border border-[#C8A45D]/30 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.22em] text-[#DFBE7A] sm:rounded-sm">
+          <PortalIcon size={13} className="text-[#C8A45D]" />
           {portal.label}
         </div>
+      </div>
 
-        {/* ── Navigation ── */}
-        <div className="flex-1">
-          <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-            <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
-              {portal.sectionLabel}
-            </p>
+      {/* data-lenis-prevent: keeps this panel scrolling natively when Lenis is on */}
+      <nav aria-label="Dashboard" data-lenis-prevent className="flex-1 overflow-y-auto px-4 py-6">
+        {nav.main.length > 0 && (
+          <>
+            <SectionLabel>{portal.sectionLabel}</SectionLabel>
+            <ul className="space-y-0.5">
+              {nav.main.map((item) => (
+                <NavRow key={item.id} item={item} nav={nav} />
+              ))}
+            </ul>
+          </>
+        )}
 
-            {activeLinks.map((item, i) => {
-              const Icon = item.icon;
-              const isHrefIncluded =
-                item.dropdownMenu &&
-                item.dropdownMenu.some((link) => link.href === pathname);
-              const isOpen = openDropdownIndex === i;
+        {nav.quick.length > 0 && (
+          <>
+            <SectionLabel>Quick Links</SectionLabel>
+            <ul className="space-y-0.5">
+              {nav.quick.map((item) => (
+                <NavRow key={item.id} item={item} nav={nav} />
+              ))}
+            </ul>
+          </>
+        )}
+      </nav>
 
-              return (
-                <div key={i}>
-                  {item.dropdown ? (
-                    <Collapsible open={isOpen}>
-                      <CollapsibleTrigger
-                        onClick={() => setOpenDropdownIndex(isOpen ? null : i)}
-                        className={cn(
-                          "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary hover:bg-muted/60 w-full",
-                          isHrefIncluded && "bg-muted text-primary"
-                        )}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {item.title}
-                        {isOpen ? (
-                          <ChevronDown className="h-5 w-5 ml-auto flex shrink-0 items-center justify-center rounded-full" />
-                        ) : (
-                          <ChevronRight className="h-5 w-5 ml-auto flex shrink-0 items-center justify-center rounded-full" />
-                        )}
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="dark:bg-slate-950 rounded mt-1">
-                        {item.dropdownMenu?.map((menuItem, j) => (
-                          <Link
-                            key={j}
-                            href={menuItem.href}
-                            className={cn(
-                              "mx-4 flex items-center gap-3 rounded-lg px-3 py-1 text-muted-foreground transition-all hover:text-primary justify-between text-xs ml-6",
-                              pathname === menuItem.href && "bg-muted text-primary"
-                            )}
-                          >
-                            {menuItem.title}
-                            <span className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
-                              <Plus className="w-4 h-4" />
-                            </span>
-                          </Link>
-                        ))}
-                      </CollapsibleContent>
-                    </Collapsible>
-                  ) : (
-                    <Link
-                      href={item.href ?? "#"}
-                      className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
-                        isBuyer && pathname === item.href &&
-                          "bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400",
-                        !isBuyer && pathname === item.href &&
-                          "bg-muted text-primary",
-                        isBuyer && "hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400"
-                      )}
-                    >
-                      <Icon className="h-4 w-4" />
-                      {item.title}
-                    </Link>
-                  )}
-                </div>
-              );
-            })}
-
-            {/* ── Live website link (admin only) ── */}
-            {!isBuyer && (
-              <>
-                <p className="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
-                  Quick Links
-                </p>
-                <Link
-                  href="/"
-                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-                  target="_blank"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  Live Website
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
-
-        {/* ── User menu ── */}
-        <div
-          className={cn(
-            "p-4 border-t",
-            isBuyer ? "border-blue-200 dark:border-blue-800" : "border-border"
-          )}
-        >
-          <UserDropdownMenu
-            username={session?.user?.name ?? ""}
-            email={session?.user?.email ?? ""}
-            avatarUrl={
-              session?.user?.image ??
-              "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%20(54)-NX3G1KANQ2p4Gupgnvn94OQKsGYzyU.png"
-            }
-          />
+      {/* Signed-in user */}
+      <div className="shrink-0 border-t border-[#2B2823] p-4">
+        <div className="flex items-center gap-3">
+          <Avatar className="h-10 w-10 border border-[#2B2823]">
+            <AvatarImage src={user?.image ?? ""} alt="" />
+            <AvatarFallback className="bg-[#141417] text-xs text-[#C8A45D]">
+              {getInitials(user?.name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-[#FAF9F6]">{user?.name}</p>
+            <p className="truncate text-[11px] text-[#FAF9F6]/50">{user?.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: "/login" })}
+            aria-label="Sign out"
+            className="p-2 text-[#FAF9F6]/50 transition-colors hover:text-[#DFBE7A] focus-visible:text-[#DFBE7A] focus-visible:outline-none"
+          >
+            <LogOut size={17} />
+          </button>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }

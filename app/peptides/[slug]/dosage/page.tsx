@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://haelolabs.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://Biomatrixlabs.com";
 const SITE_NAME = "Haelo Labs";
 
 // PRE-BUILD ALL DOSAGE PAGES AT DEPLOY TIME
@@ -67,8 +67,8 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: `${peptide.name} Dosage Guidelines | ${SITE_NAME}`,
       description,
-      site: "@haelolabs",
-      creator: "@haelolabs",
+      site: "@Biomatrixlabs",
+      creator: "@Biomatrixlabs",
     },
   };
 }

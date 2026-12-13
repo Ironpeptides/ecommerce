@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { BuyerPaymentActions } from "@/components/orders/BuyerPaymentActions";
 import { OrderTimeline } from "@/components/orders/OrderTimeline";
+import { requirePermission } from "@/lib/auth/guards.server";
 import Image from "next/image";
 
 const usd = (n: number) =>
@@ -16,7 +17,7 @@ const ORDER_STATUS_LABELS: Record<string, { label: string; color: string }> = {
   CONFIRMED:  { label: "Confirmed",     color: "bg-blue-500/10 text-blue-600 border-blue-500/30" },
   PROCESSING: { label: "Processing",    color: "bg-blue-500/10 text-blue-600 border-blue-500/30" },
   SHIPPED:    { label: "On the way",    color: "bg-indigo-500/10 text-indigo-600 border-indigo-500/30" },
-  DELIVERED:  { label: "Delivered ✓",  color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" },
+  DELIVERED:  { label: "Delivered ✓",  color: "bg-[#C8A45D]/10 text-[#C8A45D] border-[#C8A45D]/30" },
   CANCELLED:  { label: "Cancelled",     color: "bg-red-500/10 text-red-600 border-red-500/30" },
   REFUNDED:   { label: "Refunded",      color: "bg-orange-500/10 text-orange-600 border-orange-500/30" },
 };
@@ -26,6 +27,8 @@ export default async function BuyerOrderDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+
+  await requirePermission("orders.read.own");
   const resolvedParams = await params;
   const order = await getMyOrderById(resolvedParams.id);
   if (!order) notFound();
@@ -127,7 +130,7 @@ export default async function BuyerOrderDetailPage({
             </div>
           )}
           {order.discountAmount > 0 && (
-            <div className="flex justify-between text-emerald-600">
+            <div className="flex justify-between text-[#C8A45D]">
               <span>Discount</span>
               <span>-{usd(order.discountAmount)}</span>
             </div>

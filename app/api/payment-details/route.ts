@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server';
 //
 //   PAYMENT_VENMO_ADDRESS=@YourVenmoHandle
 //   PAYMENT_CASHAPP_ADDRESS=$YourCashtag
-//   PAYMENT_ZELLE_ADDRESS=payments@haelolabs.com   (or a phone number)
+//   PAYMENT_ZELLE_ADDRESS=payments@Biomatrixlabs.com   (or a phone number)
 //   PAYMENT_BTC_ADDRESS=bc1q...
 //   PAYMENT_ETH_ADDRESS=0x...
 // ─────────────────────────────────────────────────────────────────────────────

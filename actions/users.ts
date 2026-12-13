@@ -11,42 +11,25 @@ import { z } from "zod";
 import { OrgData } from "@/components/Forms/RegisterForm";
 import { generateOTP } from "@/lib/generateOTP";
 import VerifyEmail from "@/components/email-templates/verify-email";
-import { adminPermissions, buyerPermissions } from "@/config/permissions";
+import {
+  getUserRoleTemplate,
+  BUYER_USER_ROLE,
+} from "@/lib/auth/roleDefaults";
 import { InviteData } from "@/components/Forms/users/UserInvitationForm";
 import InvitationEmail from "@/components/email-templates/user-invite";
+import { assertPermission, ForbiddenError } from "@/lib/auth/guards.server";
 import "dotenv/config";
 import { randomUUID } from "crypto";
 import { Prisma } from "@prisma/client";
+import { hasPermission } from "@/config/permissions";
+import { redactUser } from "@/lib/auth/redact";
 // import { generateNumericToken } from "@/lib/token";
 const resend = new Resend(process.env.RESEND_API_KEY);
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
 
 
-const DEFAULT_USER_ROLE = {
-  displayName: "User",
-  roleName: "user",
-  description: "Default user role with basic permissions",
-  permissions: [
-    "dashboard.read",
-    "profile.read",
-    "profile.update",
-    "orders.read",
-  ],
-};
-     
-const ADMIN_USER_ROLE = {
-  displayName: "Administrator",
-  roleName: "admin",
-  description: "Full system access",
-  permissions: adminPermissions,
-};
 
-const BUYER_USER_ROLE = {
-  displayName: "Buyer",
-  roleName: "buyer",
-  description: "Ecommerce customer access",
-  permissions: buyerPermissions,
-}
+
 
 
 const UpdateUserSchema = z.object({
@@ -73,8 +56,24 @@ function buildUniqueSlug(name: string) {
   return `${base}-${Date.now()}-${randomUUID().slice(0, 6)}`;
 }
 
+
 export async function createUser(data: UserProps, orgData: OrgData) {
   const { email, password, firstName, lastName, name, phone, image, role } = data;
+
+  // ── CHANGED ── resolve the role template before the transaction so any
+  // invalid role name fails fast, outside the DB round-trip.
+  const requestedRoleName = role ?? BUYER_USER_ROLE.roleName;
+  let roleTemplate;
+  try {
+    roleTemplate = getUserRoleTemplate(requestedRoleName);
+  } catch (err) {
+    console.error("Invalid role requested:", requestedRoleName, err);
+    return {
+      error: `Role "${requestedRoleName}" does not exist.`,
+      status: 400,
+      data: null,
+    };
+  }
 
   try {
     // 1. Heavy CPU tasks OUTSIDE the database transaction
@@ -108,14 +107,14 @@ export async function createUser(data: UserProps, orgData: OrgData) {
 
       // Prepare Organisation Data
       const defaultOrgParams = {
-        name: "Haelolabs",
+        name: "Biomatrixlabs",
         timezone: "America/Mexico_City",
         currency: "MXN",
         country: "Mexico",
       };
 
       const baseOrgData = orgData || defaultOrgParams;
-      const orgName = baseOrgData.name?.trim() || "Haelolabs";
+      const orgName = baseOrgData.name?.trim() || "Biomatrixlabs";
       const requestedSlug = orgData?.slug?.trim();
 
       const existingOrganisation = requestedSlug
@@ -133,22 +132,24 @@ export async function createUser(data: UserProps, orgData: OrgData) {
               timezone: baseOrgData.timezone ?? defaultOrgParams.timezone,
               currency: baseOrgData.currency ?? defaultOrgParams.currency,
               country: baseOrgData.country ?? defaultOrgParams.country,
-              slug: buildUniqueSlug(orgName), // Safe generated unique slug
+              slug: buildUniqueSlug(orgName),
             },
           });
 
-      
-      
-
-      let defaultRole = await tx.role.findFirst({
-        where: { roleName: BUYER_USER_ROLE.roleName },
+      // ── CHANGED ── look up role scoped by orgId, using the resolved
+      // template's roleName. This prevents cross-tenant role reuse.
+      let selectedRole = await tx.role.findFirst({
+        where: {
+          roleName: roleTemplate.roleName,
+          orgId: org.id,
+        },
       });
 
-      // Create default role if it doesn't exist
-      if (!defaultRole) {
-        defaultRole = await tx.role.create({
+      // ── CHANGED ── create the role for this org if it doesn't exist yet.
+      if (!selectedRole) {
+        selectedRole = await tx.role.create({
           data: {
-            ...BUYER_USER_ROLE,
+            ...roleTemplate,
             orgId: org.id,
           },
         });
@@ -168,9 +169,7 @@ export async function createUser(data: UserProps, orgData: OrgData) {
           token,
           image,
           roles: {
-            connect: {
-              id: defaultRole.id,
-            },
+            connect: { id: selectedRole.id }, // ── CHANGED ── was defaultRole.id
           },
         },
         include: {
@@ -190,7 +189,7 @@ export async function createUser(data: UserProps, orgData: OrgData) {
     const verificationCode = transactionResult.user.token ?? "";
 
     const { data: emailData, error: emailError } = await resend.emails.send({
-      from: `Haelolabs <support@haelo.fit>`,
+      from: `Biomatrixlabs <support@biomatrixlabs.com>`,
       to: email,
       subject: "Verify your Account",
       react: VerifyEmail({ verificationCode }),
@@ -198,15 +197,16 @@ export async function createUser(data: UserProps, orgData: OrgData) {
 
     if (emailError) {
       console.error("Resend Email Error:", emailError);
-      // Decide if you want to fail or notify the user to click "Resend Code"
     }
 
     return {
       error: null,
       status: 200,
-      data: { id: transactionResult.user.id, email: transactionResult.user.email },
+      data: {
+        id: transactionResult.user.id,
+        email: transactionResult.user.email,
+      },
     };
-
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -322,6 +322,9 @@ export async function createInvitedUser(data: InvitedUserProps) {
   }
 }
 export async function getAllMembers() {
+  const user = await assertPermission("users.read");
+  const showPii = hasPermission(user.permissions, "users.read.pii");
+
   try {
     const members = await db.user.findMany({
       select: {
@@ -329,13 +332,20 @@ export async function getAllMembers() {
         name: true,
       },
     });
-    return members;
+
+    // name is not in USER_PII, so this is effectively a no-op,
+    // but kept for consistency
+    return members.map((m) => redactUser(m, { showPii }));
   } catch (error) {
-    console.error("Error fetching the count:", error);
-    return 0;
+    console.error("Error fetching members:", error);
+    return [];
   }
 }
+
 export async function getAllUsers() {
+  const user = await assertPermission("users.read");
+  const showPii = hasPermission(user.permissions, "users.read.pii");
+
   try {
     const users = await db.user.findMany({
       orderBy: {
@@ -345,14 +355,18 @@ export async function getAllUsers() {
         roles: true,
       },
     });
-    return users;
+
+    return users.map((u) => redactUser(u, { showPii }));
   } catch (error) {
-    console.error("Error fetching the count:", error);
-    return 0;
+    console.error("Error fetching users:", error);
+    return [];
   }
 }
 
 export async function getOrgUsers(orgId: string) {
+  const user = await assertPermission("users.read");
+  const showPii = hasPermission(user.permissions, "users.read.pii");
+
   try {
     const users = await db.user.findMany({
       orderBy: {
@@ -365,16 +379,21 @@ export async function getOrgUsers(orgId: string) {
         roles: true,
       },
     });
-    return users;
+
+    return users.map((u) => redactUser(u, { showPii }));
   } catch (error) {
-    console.error("Error fetching the count:", error);
-    return 0;
+    console.error("Error fetching org users:", error);
+    return [];
   }
 }
 
 export async function getOrgInvites(orgId: string) {
+  // Invites only expose email (PII), but there is no redactInvite helper yet.
+  // We still gate the permission the same way.
+  await assertPermission("users.read");
+
   try {
-    const users = await db.invite.findMany({
+    const invites = await db.invite.findMany({
       orderBy: {
         createdAt: "desc",
       },
@@ -384,19 +403,31 @@ export async function getOrgInvites(orgId: string) {
       select: {
         id: true,
         email: true,
-        status:true,
-        createdAt:true,
-        updatedAt:true,
-      }
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
-    return users;
+
+    // Optional: manually redact email if the caller does not have PII permission.
+    // Uncomment the block below if you want this behaviour.
+    /*
+    const currentUser = await assertPermission("users.read"); // or reuse the user from above
+    const showPii = hasPermission(currentUser.permissions, "users.read.pii");
+    if (!showPii) {
+      return invites.map((inv) => ({ ...inv, email: "[redacted]" }));
+    }
+    */
+
+    return invites;
   } catch (error) {
-    console.error("Error fetching the count:", error);
-    return 0;
+    console.error("Error fetching org invites:", error);
+    return [];
   }
 }
 
 export async function getOrgBuyers(orgId: string) {
+   await assertPermission("users.read");
   try {
     const buyers = await db.user.findMany({
       where: {
@@ -424,6 +455,7 @@ export async function getOrgBuyers(orgId: string) {
 }
 
 export async function deleteUser(id: string) {
+   await assertPermission("users.delete");
   try {
     const user = await db.user.findUnique({
       where: {
@@ -494,7 +526,7 @@ export async function sendResetLink(email: string) {
 
     const resetPasswordLink = `${baseUrl}/reset-password?token=${token}&&email=${email}`;
     const { data, error } = await resend.emails.send({
-      from: "Haelolabs <support@haelo.fit>",
+      from: "Biomatrixlabs <support@biomatrixlabs.com>",
       to: email,
       subject: "Reset Password Request",
       react: ResetPasswordEmail({ userFirstname, resetPasswordLink }),
@@ -594,6 +626,7 @@ export async function resetUserPassword(
 }
 
 export async function updateUser(userId: string, data: UpdateUserInput) {
+   await assertPermission("users.update");
   try {
     // Validate input data
     const validatedData = UpdateUserSchema.parse(data);
@@ -712,6 +745,7 @@ export async function verifyOTP(userId:string, otp:string){
 }
 
 export async function getCurrentUsersCount(){
+   await assertPermission("users.read");
   try {
     const count = await db.user.count();
 
@@ -727,6 +761,8 @@ export async function getCurrentUsersCount(){
 
 
 export async function sendInvite(data: InviteData) {
+
+  await assertPermission("users.create");
   const { email, orgId, orgName, roleId, roleName, userFirstname, invitedBy} = data;
 
   try {
@@ -776,9 +812,9 @@ export async function sendInvite(data: InviteData) {
       const inviteLink = `${baseUrl}/user-invite/${orgId}?roleId=${roleId}&&email=${email}&&orgName=${orgName}`
       
       const { data, error } = await resend.emails.send({
-      from:  `Haelolabs <support@haelo.fit>`, 
+      from:  `Biomatrixlabs <support@biomatrixlabs.com>`, 
       to: email,
-      subject: `Welcome to Haelolabs - ${roleName} Role Invitation`,
+      subject: `Welcome to Biomatrixlabs - ${roleName} Role Invitation`,
       react: InvitationEmail({ orgName,roleName,inviteLink, userFirstname, invitedBy }),
     });
 

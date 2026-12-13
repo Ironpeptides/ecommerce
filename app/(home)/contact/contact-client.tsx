@@ -426,7 +426,7 @@ export function ContactClient() {
                 <MapPin className="h-5 w-5 text-gray-400" />
                 <h3 className="font-bold text-white">Operations Center</h3>
               </div>
-              <p className="text-gray-300 text-sm mb-1">Haelolabs LLC</p>
+              <p className="text-gray-300 text-sm mb-1">Biomatrixlabs LLC</p>
               <p className="text-gray-400 text-sm">123 Research Drive</p>
               <p className="text-gray-400 text-sm">Wilmington, DE 19801</p>
               <p className="text-gray-500 text-xs mt-3">

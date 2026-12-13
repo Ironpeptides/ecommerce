@@ -15,13 +15,13 @@ const rethink = Rethink_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://haelo.com'),
-  title: "Haelolabs",
+  title: "Biomatrixlabs",
   description: "Premium-grade research peptides engineered for precision.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Haelolabs",
+    title: "Biomatrixlabs",
   },
 };
 

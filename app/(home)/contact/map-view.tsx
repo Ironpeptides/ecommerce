@@ -34,7 +34,7 @@ export default function MapView() {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <Marker position={CENTER}>
-          <Popup>Haelolabs LLC – Main Distribution Center</Popup>
+          <Popup>Biomatrixlabs LLC – Main Distribution Center</Popup>
         </Marker>
       </MapContainer>
     </div>

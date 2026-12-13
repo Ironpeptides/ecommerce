@@ -1,10 +1,9 @@
-// lib/auth.ts
+// lib/auth.ts (or config/useAuth.ts — whichever is your canonical location)
 import { getServerSession } from "next-auth/next";
 import { redirect } from "next/navigation";
-import { Role, User } from "@prisma/client";
+import { Role } from "@prisma/client";
 import { authOptions } from "./auth";
 
-// Type for authenticated user with permissions
 export interface AuthenticatedUser {
   id: string;
   firstName: string;
@@ -12,7 +11,7 @@ export interface AuthenticatedUser {
   phone: string;
   roles: Role[];
   permissions: string[];
-  role: string; // This is for ecommerce user
+  role: string;
   orgId: string;
   orgName: string | null;
   name?: string | null;
@@ -20,73 +19,14 @@ export interface AuthenticatedUser {
   image?: string | null;
 }
 
-// Function to check authorization and return NotAuthorized component if needed
-export async function checkPermission(requiredPermission: string) {
-  const session = await getServerSession(authOptions);
-
-  if (!session) {
-    redirect("/login");
-  }
-
-  const userPermissions = session.user.permissions || [];
-
-  if (!userPermissions.includes(requiredPermission)) {
-    // Redirect to unauthorized page or return unauthorized component
-    redirect("/unauthorized");
-  }
-
-  return true;
-}
-
-// Function to get authenticated user or redirect
+/**
+ * Server-only. Redirects to /login if not authenticated.
+ * Call ONLY from authenticated contexts (guards.server.ts, dashboard
+ * server actions). Do NOT call from public pages/components — that
+ * causes the redirect-to-login bug on public routes.
+ */
 export async function getAuthenticatedUser(): Promise<AuthenticatedUser> {
   const session = await getServerSession(authOptions);
-
-  if (!session || !session.user) {
-    redirect("/login");
-  }
-
+  if (!session?.user) redirect("/login");
   return session.user as AuthenticatedUser;
-}
-
-// Function to check multiple permissions (any)
-export async function checkAnyPermission(permissions: string[]) {
-  const session = await getServerSession(authOptions);
-
-  if (!session) {
-    redirect("/login");
-  }
-
-  const userPermissions = session.user.permissions || [];
-
-  const hasAnyPermission = permissions.some((permission) =>
-    userPermissions.includes(permission)
-  );
-
-  if (!hasAnyPermission) {
-    redirect("/unauthorized");
-  }
-
-  return true;
-}
-
-// Function to check multiple permissions (all)
-export async function checkAllPermissions(permissions: string[]) {
-  const session = await getServerSession(authOptions);
-
-  if (!session) {
-    redirect("/login");
-  }
-
-  const userPermissions = session.user.permissions || [];
-
-  const hasAllPermissions = permissions.every((permission) =>
-    userPermissions.includes(permission)
-  );
-
-  if (!hasAllPermissions) {
-    redirect("/unauthorized");
-  }
-
-  return true;
 }

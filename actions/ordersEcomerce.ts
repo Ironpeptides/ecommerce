@@ -6,6 +6,25 @@ import { getAuthenticatedUser } from "@/config/useAuth";
 import { OrderStatus, PaymentStatus } from "@prisma/client";
 import { deductStock } from "@/lib/stock"; 
 // ─── shared include ──────────────────────────────────────────────────────────
+import { assertPermission, ForbiddenError } from "@/lib/auth/guards.server";
+import { hasPermission } from "@/config/dashboard-nav";
+import { redactOrder } from "@/lib/auth/redact";
+
+
+function toActionError(error: unknown, fallback: string) {
+  if (error instanceof ForbiddenError) {
+    return { success: false, error: "You don't have permission to perform this action." };
+  }
+  console.error(fallback, error);
+  return { success: false, error: fallback };
+}
+
+async function currentOrderViewer() {
+  const user = await assertPermission("orders.read.own");
+  const showPii = hasPermission(user.permissions, "orders.read.pii");
+  return { user, showPii };
+}
+
 
 const orderInclude = {
   user: { select: { id: true, name: true, email: true } },
@@ -21,21 +40,39 @@ const orderInclude = {
 // FETCH
 // ============================================================
 
-export async function getOrdersByStatus(filter: "all" | "pending" | "shipped" | "completed" | "refunds") {
+export async function getOrdersByStatus(
+  filter: "all" | "pending" | "shipped" | "completed" | "refunds",
+) {
+  // Use the helper that also decides whether PII should be visible
+  const { showPii } = await currentOrderViewer();
+
+  // (You can keep the original assertPermission if you still need the broader check,
+  //  but currentOrderViewer already asserts "orders.read.own")
+  // await assertPermission("orders.read");
+
   const whereMap = {
-    all:       {},
-    pending:   { orderStatus: { in: [OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PROCESSING] } },
-    shipped:   { orderStatus: OrderStatus.SHIPPED },
+    all: {},
+    pending: {
+      orderStatus: {
+        in: [OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PROCESSING],
+      },
+    },
+    shipped: { orderStatus: OrderStatus.SHIPPED },
     completed: { orderStatus: OrderStatus.DELIVERED },
-    refunds:   { orderStatus: { in: [OrderStatus.CANCELLED, OrderStatus.REFUNDED] } },
+    refunds: {
+      orderStatus: { in: [OrderStatus.CANCELLED, OrderStatus.REFUNDED] },
+    },
   };
 
   try {
-    return await db.order.findMany({
+    const orders = await db.order.findMany({
       where: whereMap[filter],
       include: orderInclude,
       orderBy: { createdAt: "desc" },
     });
+
+    // Redact buyer PII on every order before returning
+    return orders.map((order) => redactOrder(order, { showPii }));
   } catch (error) {
     console.error(`Error fetching ${filter} orders:`, error);
     return [];
@@ -43,12 +80,17 @@ export async function getOrdersByStatus(filter: "all" | "pending" | "shipped" | 
 }
 
 export async function getOrdersAwaitingApproval() {
+  const user = await assertPermission("orders.read");
+  const showPii = hasPermission(user.permissions, "orders.read.pii");
+
   try {
-    return await db.order.findMany({
+    const orders = await db.order.findMany({
       where: { paymentStatus: PaymentStatus.PENDING_APPROVAL },
       include: orderInclude,
       orderBy: { buyerPaidAt: "asc" }, // oldest first — most urgent
     });
+
+    return orders.map((order) => redactOrder(order, { showPii }));
   } catch (error) {
     console.error("Error fetching orders awaiting approval:", error);
     return [];
@@ -56,12 +98,26 @@ export async function getOrdersAwaitingApproval() {
 }
 
 export async function getOrderById(id: string) {
+  const user = await assertPermission("orders.read.own");
+  const showPii = hasPermission(user.permissions, "orders.read.pii");
+
   try {
-    return await db.order.findUnique({
+    const order = await db.order.findUnique({
       where: { id },
       include: orderInclude,
     });
+
+    if (!order) return null;
+
+    // Admin/staff: all-scope read passes. Buyer: must own the order.
+    const canReadAll = hasPermission(user.permissions, "orders.read");
+    if (!canReadAll && order.userId !== user.id) {
+      throw new ForbiddenError("orders.read"); // bubbles to the catch below
+    }
+
+    return redactOrder(order, { showPii });
   } catch (error) {
+    if (error instanceof ForbiddenError) throw error; // let the page decide
     console.error("Error fetching order:", error);
     return null;
   }
@@ -76,6 +132,7 @@ export async function getOrdersByBuyer(
   buyerId: string,
   filter: "all" | "pending" | "shipped" | "completed" | "refunds"
 ) {
+  const user = await assertPermission("orders.read.own");
   const statusMap = {
     all:       {},
     pending:   { orderStatus: { in: [OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PROCESSING] } },
@@ -101,8 +158,8 @@ export async function getOrdersByBuyer(
 
 // Buyer-scoped — only returns orders belonging to the authenticated user
 export async function getMyOrders() {
+  const user = await assertPermission("orders.read.own");
   try {
-    const user = await getAuthenticatedUser();
     return await db.order.findMany({
       where: { userId: user.id },
       include: {
@@ -120,8 +177,9 @@ export async function getMyOrders() {
 }
 
 export async function getMyOrderById(id: string) {
+  const user = await assertPermission("orders.read.own");
+
   try {
-    const user = await getAuthenticatedUser();
     const order = await db.order.findUnique({
       where: { id },
       include: orderInclude,
@@ -145,8 +203,12 @@ export async function adminUpdateOrderStatus(
   orderStatus: OrderStatus,
   note?: string
 ) {
+
+  const admin = await assertPermission("orders.update");
+
   try {
-    const admin = await getAuthenticatedUser();
+    
+
     const order = await db.order.update({
       where: { id: orderId },
       data: {
@@ -171,8 +233,9 @@ export async function adminUpdateOrderStatus(
 
 // ── Admin: approve a crypto payment ─────────────────────────
 export async function adminApprovePayment(orderId: string, note?: string) {
+     const admin = await assertPermission("orders.update");
   try {
-    const admin = await getAuthenticatedUser();
+ 
 
    
 
@@ -181,6 +244,19 @@ export async function adminApprovePayment(orderId: string, note?: string) {
       
       // 2. Use 'tx' instead of 'db' for the order update
       // We also include 'items' so deductStock has the data it needs
+
+      // ── CHANGED ── verify the order is actually awaiting approval before
+      // approving, so a second (or malicious) call can't flip any order to PAID.
+
+      const existing = await tx.order.findUnique({
+        where: { id: orderId },
+        select: { paymentStatus: true },
+      });
+      if (!existing) throw new Error("Order not found");
+      if (existing.paymentStatus !== PaymentStatus.PENDING_APPROVAL) {
+        throw new Error(`Order is not awaiting approval (status: ${existing.paymentStatus})`);
+      }
+
       const order = await tx.order.update({
         where: { id: orderId },
         include: { items: true }, // Crucial: ensure items are fetched to pass to deductStock
@@ -357,8 +433,8 @@ export async function addShipmentTracking(
     estimatedDelivery?: Date;
   }
 ) {
+  const admin = await assertPermission("orders.update");
   try {
-    const admin = await getAuthenticatedUser();
     await db.order.update({
       where: { id: orderId },
       data: {
