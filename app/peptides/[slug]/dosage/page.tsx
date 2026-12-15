@@ -199,7 +199,7 @@ export default async function PeptideDosagePage({
         <div className="mt-12 pt-8 border-t border-white/10 flex flex-wrap gap-4">
           <Link
             href={`/peptides/${slug}`}
-            className="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
+            className="inline-flex items-center gap-2 text-[#336F1E] hover:text-[#336F1E] font-medium transition-colors"
           >
             ← Back to {peptide.name} Overview
           </Link>
@@ -207,7 +207,7 @@ export default async function PeptideDosagePage({
           {peptide.productSlug && (
             <Link
               href={`/product/${peptide.productSlug}`}
-              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-2.5 rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 bg-[#336F1E] hover:bg-[#336F1E] text-white font-semibold px-5 py-2.5 rounded-lg transition-colors"
             >
               Purchase {peptide.name} for Research
             </Link>

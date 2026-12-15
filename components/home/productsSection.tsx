@@ -30,7 +30,7 @@ export default function ProductsSection({ products, latestProducts }: {
           </div>
           <Link
             href="/products"
-            className="text-emerald-400 text-sm font-medium hover:text-emerald-300 transition-colors"
+            className="text-[#336F1E] text-sm font-medium hover:text-[#336F1E] transition-colors"
           >
             View All →
           </Link>

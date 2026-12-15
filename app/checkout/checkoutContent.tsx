@@ -119,10 +119,10 @@ const PAYMENT_METHODS: {
     label: "Cash App",
     sublabel: "Manual · Admin verified",
     icon: DollarSign,
-    accent: "border-emerald-500/50 bg-emerald-500/5",
+    accent: "border-emerald-500/50 bg-[#336F1E]/5",
     ring: "ring-1 ring-emerald-500/20",
-    iconBg: "bg-emerald-500/20",
-    iconColor: "text-emerald-400",
+    iconBg: "bg-[#336F1E]/20",
+    iconColor: "text-[#336F1E]",
   },
   {
     id: "payblis",
@@ -413,7 +413,7 @@ const CheckoutContent = () => {
                   <p className={`text-sm font-semibold leading-tight ${isSelected ? "text-slate-100" : "text-slate-400"}`}>
                     {method.label}
                   </p>
-                  <p className={`text-[10px] mt-0.5 font-medium uppercase tracking-tight ${method.id === "manual_crypto" && isSelected ? "text-emerald-400" : "text-slate-500"}`}>
+                  <p className={`text-[10px] mt-0.5 font-medium uppercase tracking-tight ${method.id === "manual_crypto" && isSelected ? "text-[#336F1E]" : "text-slate-500"}`}>
                     {method.sublabel}
                   </p>
                 </div>
@@ -429,10 +429,10 @@ const CheckoutContent = () => {
 
       {/* Subscription Section */}
       {!isSubscriber ? (
-        <div className="max-w-2xl mx-auto mb-10 p-5 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.02] flex items-center justify-between gap-6">
+        <div className="max-w-2xl mx-auto mb-10 p-5 rounded-xl border border-emerald-500/20 bg-[#336F1E]/[0.02] flex items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="p-2.5 bg-emerald-500/10 rounded-lg shrink-0">
-              <Zap size={18} className="text-emerald-500" />
+            <div className="p-2.5 bg-[#336F1E]/10 rounded-lg shrink-0">
+              <Zap size={18} className="text-[#336F1E]" />
             </div>
             <div>
               <p className="text-sm font-bold text-slate-100">Institutional Membership</p>
@@ -445,18 +445,18 @@ const CheckoutContent = () => {
           </div>
           <button
             onClick={handleSubscribe}
-            className="shrink-0 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition-all active:scale-[0.98]"
+            className="shrink-0 px-6 py-2.5 bg-[#336F1E] hover:bg-[#336F1E] text-white text-xs font-bold rounded-lg transition-all active:scale-[0.98]"
           >
             Subscribe
           </button>
         </div>
       ) : (
-        <div className="max-w-2xl mx-auto mb-10 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 flex items-center gap-3">
-          <Star size={14} className="text-emerald-500" />
-          <p className="text-xs text-emerald-400 font-semibold tracking-wide">
+        <div className="max-w-2xl mx-auto mb-10 p-4 rounded-xl border border-emerald-500/30 bg-[#336F1E]/5 flex items-center gap-3">
+          <Star size={14} className="text-[#336F1E]" />
+          <p className="text-xs text-[#336F1E] font-semibold tracking-wide">
             ACTIVE MEMBER{" "}
             <span className="mx-2 text-emerald-800">|</span>{" "}
-            <span className="text-emerald-200">
+            <span className="text-[#336F1E]">
               {pricingConfig ? `${(pricingConfig.subDiscount * 100).toFixed(0)}%` : "20%"}{" "}
               Research Discount Applied + 1 Free Vial
             </span>

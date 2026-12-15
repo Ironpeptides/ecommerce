@@ -43,8 +43,8 @@ const AuthRequiredModal = () => {
         {/* Icon */}
         <div className="flex flex-col items-center pt-10 pb-6 px-6">
           <div className="flex items-center justify-center gap-3 mb-5">
-            <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-              <ShoppingBag size={22} className="text-emerald-400" />
+            <div className="w-12 h-12 rounded-full bg-[#336F1E]/10 border border-emerald-500/20 flex items-center justify-center">
+              <ShoppingBag size={22} className="text-[#336F1E]" />
             </div>
             <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center">
               <Heart size={22} className="text-red-400" />

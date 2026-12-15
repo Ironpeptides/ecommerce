@@ -126,14 +126,14 @@ const SubscriptionModal = ({ isSubscribed = false }: SubscriptionModalProps) => 
         {/* ── LEFT COLUMN: Brand/Promo (desktop sidebar, horizontal strip on mobile) ── */}
         <div className="md:w-[42%] bg-gradient-to-br from-emerald-600/20 via-slate-900/90 to-slate-900 p-6 md:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800">
           <div>
-            <div className="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-bold uppercase tracking-wider mb-6">
+            <div className="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#336F1E]/10 border border-emerald-500/20 text-[#336F1E] text-xs font-bold uppercase tracking-wider mb-6">
               <Star size={12} fill="currentColor" />
               Member Benefits
             </div>
 
             <h2 className="text-2xl md:text-3xl font-bold text-white leading-tight mb-3 md:mb-4">
               Pioneering the Future of{" "}
-              <span className="text-emerald-500">Peptide Science</span>
+              <span className="text-[#336F1E]">Peptide Science</span>
             </h2>
             <p className="text-slate-400 text-sm leading-relaxed mb-5 md:mb-6 hidden sm:block">
               "We believe in fair, ethical pricing. Premium quality without the
@@ -142,8 +142,8 @@ const SubscriptionModal = ({ isSubscribed = false }: SubscriptionModalProps) => 
 
             {/* Value cards: side-by-side on mobile, stacked on desktop */}
             <div className="grid grid-cols-2 md:grid-cols-1 gap-3">
-              <div className="flex items-center gap-3 p-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/20">
-                <Gift className="text-emerald-500 shrink-0" size={20} />
+              <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#336F1E]/5 border border-emerald-500/20">
+                <Gift className="text-[#336F1E] shrink-0" size={20} />
                 <div>
                   <p className="text-white text-sm font-bold">+1 Free Vial/mo</p>
                   <p className="text-slate-400 text-xs hidden sm:block">
@@ -151,8 +151,8 @@ const SubscriptionModal = ({ isSubscribed = false }: SubscriptionModalProps) => 
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/20">
-                <Percent className="text-emerald-500 shrink-0" size={20} />
+              <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#336F1E]/5 border border-emerald-500/20">
+                <Percent className="text-[#336F1E] shrink-0" size={20} />
                 <div>
                   <p className="text-white text-sm font-bold">20% Flat Discount</p>
                   <p className="text-slate-400 text-xs hidden sm:block">
@@ -164,7 +164,7 @@ const SubscriptionModal = ({ isSubscribed = false }: SubscriptionModalProps) => 
           </div>
 
           <div className="hidden md:flex pt-6 mt-6 border-t border-slate-800/50 items-center gap-2 text-slate-500">
-            <Shield size={14} className="text-emerald-500" />
+            <Shield size={14} className="text-[#336F1E]" />
             <span className="text-[10px] uppercase font-bold tracking-widest">
               99% Purity Guaranteed
             </span>
@@ -185,7 +185,7 @@ const SubscriptionModal = ({ isSubscribed = false }: SubscriptionModalProps) => 
           <div className="max-w-md mx-auto w-full">
             <div className="mb-6 md:mb-8">
               <h3 className="text-xl md:text-2xl font-bold text-white flex items-center gap-2">
-                <Crown size={22} className="text-emerald-500" />
+                <Crown size={22} className="text-[#336F1E]" />
                 Premium Membership
               </h3>
               <p className="text-slate-500 text-sm mt-1.5">
@@ -211,7 +211,7 @@ const SubscriptionModal = ({ isSubscribed = false }: SubscriptionModalProps) => 
                   key={item.label}
                   className="flex items-center gap-2 text-slate-400"
                 >
-                  <item.icon size={13} className="text-emerald-500 shrink-0" />
+                  <item.icon size={13} className="text-[#336F1E] shrink-0" />
                   <span className="text-xs font-medium">{item.label}</span>
                 </div>
               ))}
@@ -220,7 +220,7 @@ const SubscriptionModal = ({ isSubscribed = false }: SubscriptionModalProps) => 
             {/* Primary CTA */}
             <button
               onClick={handleSubscribe}
-              className="w-full group flex items-center justify-center gap-3 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base transition-all shadow-xl shadow-emerald-900/20 active:scale-[0.98]"
+              className="w-full group flex items-center justify-center gap-3 py-4 rounded-2xl bg-[#336F1E] hover:bg-[#336F1E] text-white font-bold text-base transition-all shadow-xl shadow-emerald-900/20 active:scale-[0.98]"
             >
               {authStatus === "authenticated" ? "Go to Billing" : "Subscribe Now"}
               <Sparkles size={18} className="group-hover:animate-pulse" />
@@ -242,7 +242,7 @@ const SubscriptionModal = ({ isSubscribed = false }: SubscriptionModalProps) => 
             <form onSubmit={handleNewsletterSubmit} className="relative">
               <div className="group relative">
                 <Mail
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-emerald-500 transition-colors"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-[#336F1E] transition-colors"
                   size={17}
                 />
                 <input

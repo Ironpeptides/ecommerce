@@ -36,8 +36,8 @@ export default function TrustBar() {
               className="flex items-center gap-4 lg:justify-center group transition-all"
             >
               {/* Icon Container */}
-              <div className="flex-shrink-0 p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/10 group-hover:border-emerald-500/40 transition-colors">
-                <item.icon className="h-6 w-6 text-emerald-500" strokeWidth={1.5} />
+              <div className="flex-shrink-0 p-3 rounded-xl bg-[#336F1E]/5 border border-emerald-500/10 group-hover:border-emerald-500/40 transition-colors">
+                <item.icon className="h-6 w-6 text-[#336F1E]" strokeWidth={1.5} />
               </div>
 
               {/* Text Content */}

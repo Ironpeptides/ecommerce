@@ -293,14 +293,14 @@ const ProductDetailsCard = memo(
                     <>
                       <button
                         onClick={prevImage}
-                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 backdrop-blur-md border border-white/10 rounded-full p-2 text-white hover:bg-emerald-600 transition-all duration-200 opacity-0 group-hover:opacity-100"
+                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 backdrop-blur-md border border-white/10 rounded-full p-2 text-white hover:bg-[#336F1E] transition-all duration-200 opacity-0 group-hover:opacity-100"
                         aria-label="Previous image"
                       >
                         <ChevronLeft size={20} />
                       </button>
                       <button
                         onClick={nextImage}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 backdrop-blur-md border border-white/10 rounded-full p-2 text-white hover:bg-emerald-600 transition-all duration-200 opacity-0 group-hover:opacity-100"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 backdrop-blur-md border border-white/10 rounded-full p-2 text-white hover:bg-[#336F1E] transition-all duration-200 opacity-0 group-hover:opacity-100"
                         aria-label="Next image"
                       >
                         <ChevronRight size={20} />
@@ -341,7 +341,7 @@ const ProductDetailsCard = memo(
                 {/* ── Batch / Lab Info ── */}
                 {latestBatch && (
                   <div className="mt-4 bg-white/5 border border-white/10 rounded-xl p-4 space-y-2">
-                    <p className="text-xs uppercase tracking-widest text-emerald-500 font-bold mb-3 flex items-center gap-2">
+                    <p className="text-xs uppercase tracking-widest text-[#336F1E] font-bold mb-3 flex items-center gap-2">
                       <FlaskConical size={12} /> Lab Batch Info
                     </p>
                     <div className="grid grid-cols-2 gap-2 text-xs">
@@ -353,7 +353,7 @@ const ProductDetailsCard = memo(
                       </div>
                       <div>
                         <p className="text-gray-500">Purity</p>
-                        <p className="text-emerald-400 font-bold">
+                        <p className="text-[#336F1E] font-bold">
                           {latestBatch.purity}%
                         </p>
                       </div>
@@ -375,7 +375,7 @@ const ProductDetailsCard = memo(
                         href={latestBatch.coaUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 mt-2 text-xs text-emerald-400 hover:text-emerald-300 underline underline-offset-2 transition-colors"
+                        className="inline-flex items-center gap-1 mt-2 text-xs text-[#336F1E] hover:text-[#336F1E] underline underline-offset-2 transition-colors"
                       >
                         View Certificate of Analysis →
                       </a>
@@ -392,7 +392,7 @@ const ProductDetailsCard = memo(
                         href={cert.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium hover:bg-emerald-500/20 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#336F1E]/10 border border-emerald-500/30 text-[#336F1E] text-xs font-medium hover:bg-[#336F1E]/20 transition-colors"
                       >
                         <Shield size={12} /> Certificate {i + 1}
                       </a>
@@ -415,7 +415,7 @@ const ProductDetailsCard = memo(
                           Customer Support
                         </h4>
                         <div className="flex items-center gap-1 mt-1">
-                          <CheckCircle size={14} className="text-emerald-500" />
+                          <CheckCircle size={14} className="text-[#336F1E]" />
                           <span className="text-xs text-gray-400">
                             Online 24/7
                           </span>
@@ -434,7 +434,7 @@ const ProductDetailsCard = memo(
 
                 {/* Category pill */}
                 {data?.category?.title && (
-                  <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-widest font-bold text-emerald-500 mb-2">
+                  <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-widest font-bold text-[#336F1E] mb-2">
                     <Tag size={11} /> {data.category.title}
                   </span>
                 )}
@@ -491,7 +491,7 @@ const ProductDetailsCard = memo(
                 {data?.variants?.length > 0 && (
                   <div className="mb-5">
                     <p className="font-semibold text-gray-300 mb-3 flex items-center gap-2">
-                      <Package size={14} className="text-emerald-500" /> Choose Quantity
+                      <Package size={14} className="text-[#336F1E]" /> Choose Quantity
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {data.variants.map((variant: any) => {
@@ -502,7 +502,7 @@ const ProductDetailsCard = memo(
                             onClick={() => setSelectedVariant(variant)}
                             className={`flex flex-col items-start px-4 py-2.5 rounded-xl border text-sm font-medium transition-all duration-200 ${
                               isSelected
-                                ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
+                                ? "border-emerald-500 bg-[#336F1E]/10 text-[#336F1E]"
                                 : "border-white/10 bg-white/5 text-gray-300 hover:border-white/20 hover:bg-white/10"
                             }`}
                           >
@@ -512,7 +512,7 @@ const ProductDetailsCard = memo(
                             </span>
                             <span
                               className={`text-xs mt-0.5 ${
-                                isSelected ? "text-emerald-500" : "text-gray-500"
+                                isSelected ? "text-[#336F1E]" : "text-gray-500"
                               }`}
                             >
                               ${formatPrice(variant.price)}
@@ -540,7 +540,7 @@ const ProductDetailsCard = memo(
                         <span className="text-lg text-gray-500 line-through">
                           ${formatPrice(regularPrice)}
                         </span>
-                        <span className="bg-emerald-500/20 text-emerald-400 text-sm font-semibold px-2 py-1 rounded-lg border border-emerald-500/30">
+                        <span className="bg-[#336F1E]/20 text-[#336F1E] text-sm font-semibold px-2 py-1 rounded-lg border border-emerald-500/30">
                           Save ${formatPrice(savings)}
                         </span>
                       </>
@@ -552,8 +552,8 @@ const ProductDetailsCard = memo(
                 <div className="mb-5">
                   {effectiveStock > 0 ? (
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-                      <span className="text-emerald-400 font-semibold">In Stock</span>
+                      <div className="w-2 h-2 bg-[#336F1E] rounded-full animate-pulse" />
+                      <span className="text-[#336F1E] font-semibold">In Stock</span>
                       <span className="text-sm text-gray-500">
                         ({effectiveStock} available)
                       </span>
@@ -638,7 +638,7 @@ const ProductDetailsCard = memo(
                 {/* ── Delivery & Policies ── */}
                 <div className="bg-white/5 rounded-xl p-4 space-y-3 border border-white/10">
                   <div className="flex items-center gap-3">
-                    <Truck size={20} className="text-emerald-500" />
+                    <Truck size={20} className="text-[#336F1E]" />
                     <div>
                       <p className="text-sm font-medium text-gray-300">
                         Estimated Delivery
@@ -649,7 +649,7 @@ const ProductDetailsCard = memo(
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <RotateCcw size={20} className="text-emerald-500" />
+                    <RotateCcw size={20} className="text-[#336F1E]" />
                     <div>
                       <p className="text-sm font-medium text-gray-300">
                         Easy Returns
@@ -660,7 +660,7 @@ const ProductDetailsCard = memo(
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Shield size={20} className="text-emerald-500" />
+                    <Shield size={20} className="text-[#336F1E]" />
                     <div>
                       <p className="text-sm font-medium text-gray-300">
                         Secure Checkout

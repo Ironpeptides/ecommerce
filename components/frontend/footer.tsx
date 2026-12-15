@@ -36,7 +36,7 @@ export default function Footer() {
     <footer className="bg-gray-900 text-white py-16 px-4 md:px-8 lg:px-16 rounded-t-[2.5rem] relative overflow-hidden">
       {/* Background gradient effects */}
       <div className="absolute inset-0">
-        <div className="absolute top-0 left-0 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl" />
+        <div className="absolute top-0 left-0 w-72 h-72 bg-[#336F1E]/10 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-0 w-72 h-72 bg-green-500/10 rounded-full blur-3xl" />
       </div>
 
@@ -59,7 +59,7 @@ export default function Footer() {
           <div className="flex gap-3 md:flex-row flex-col shrink-0">
             <button
               onClick={() => router.push("/contact")}
-              className="px-6 py-2.5 border border-gray-700 hover:border-emerald-500 rounded-full text-gray-300 hover:text-emerald-400 transition-all duration-300 text-sm"
+              className="px-6 py-2.5 border border-gray-700 hover:border-emerald-500 rounded-full text-gray-300 hover:text-[#336F1E] transition-all duration-300 text-sm"
             >
               Talk to an Expert
             </button>
@@ -87,7 +87,7 @@ export default function Footer() {
                 {["ISO Certified", "3rd-Party Tested", "Secure Checkout"].map((badge) => (
                   <span
                     key={badge}
-                    className="text-[11px] font-medium px-2.5 py-1 rounded-full border border-emerald-500/30 text-emerald-400 bg-emerald-500/5"
+                    className="text-[11px] font-medium px-2.5 py-1 rounded-full border border-emerald-500/30 text-[#336F1E] bg-[#336F1E]/5"
                   >
                     {badge}
                   </span>
@@ -123,7 +123,7 @@ export default function Footer() {
       key={label}
       href={href}
       aria-label={label}
-      className="w-9 h-9 flex items-center justify-center bg-gray-800 rounded-full hover:bg-emerald-500/20 hover:border-emerald-500/40 border border-transparent transition-all duration-300"
+      className="w-9 h-9 flex items-center justify-center bg-gray-800 rounded-full hover:bg-[#336F1E]/20 hover:border-emerald-500/40 border border-transparent transition-all duration-300"
     >
       <Image
         src={icon}
@@ -147,7 +147,7 @@ export default function Footer() {
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className="text-gray-400 hover:text-emerald-400 transition-colors text-sm"
+                      className="text-gray-400 hover:text-[#336F1E] transition-colors text-sm"
                     >
                       {item.label}
                     </Link>
@@ -166,7 +166,7 @@ export default function Footer() {
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className="text-gray-400 hover:text-emerald-400 transition-colors text-sm"
+                      className="text-gray-400 hover:text-[#336F1E] transition-colors text-sm"
                     >
                       {item.label}
                     </Link>
@@ -190,7 +190,7 @@ export default function Footer() {
                     <li key={item.label}>
                       <Link
                         href={item.href}
-                        className="text-gray-400 hover:text-emerald-400 transition-colors text-sm"
+                        className="text-gray-400 hover:text-[#336F1E] transition-colors text-sm"
                       >
                         {item.label}
                       </Link>
@@ -208,7 +208,7 @@ export default function Footer() {
                     <li key={item.label}>
                       <Link
                         href={item.href}
-                        className="text-gray-400 hover:text-emerald-400 transition-colors text-sm"
+                        className="text-gray-400 hover:text-[#336F1E] transition-colors text-sm"
                       >
                         {item.label}
                       </Link>
@@ -247,7 +247,7 @@ export default function Footer() {
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="text-gray-500 hover:text-emerald-400 transition-colors text-xs"
+                  className="text-gray-500 hover:text-[#336F1E] transition-colors text-xs"
                 >
                   {item.label}
                 </Link>

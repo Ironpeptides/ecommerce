@@ -252,8 +252,8 @@ export function ImagesTab({ product }: Props) {
       {/* ── Certificate of Analysis ── */}
       <div className="rounded-xl border bg-card overflow-hidden">
         <div className="px-6 py-5 border-b flex items-center gap-3">
-          <div className="h-9 w-9 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+          <div className="h-9 w-9 rounded-lg bg-[#336F1E]/10 flex items-center justify-center">
+            <ShieldCheck className="h-4 w-4 text-[#336F1E]" />
           </div>
           <div>
             <h3 className="font-semibold">Certificate of Analysis</h3>
@@ -322,7 +322,7 @@ export function ImagesTab({ product }: Props) {
               onUploadError={(err) => {
                 toast.error(`Upload failed: ${err.message}`);
               }}
-              className="border-dashed border-2 border-border rounded-lg ut-label:text-sm ut-label:font-medium ut-allowed-content:text-xs ut-allowed-content:text-muted-foreground ut-button:bg-emerald-600 ut-button:text-white ut-button:rounded-md ut-button:text-sm"
+              className="border-dashed border-2 border-border rounded-lg ut-label:text-sm ut-label:font-medium ut-allowed-content:text-xs ut-allowed-content:text-muted-foreground ut-button:bg-[#336F1E] ut-button:text-white ut-button:rounded-md ut-button:text-sm"
             />
           )}
         </div>

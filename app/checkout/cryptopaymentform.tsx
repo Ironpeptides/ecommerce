@@ -111,7 +111,7 @@ const CryptoPaymentForm = ({
   if (!pricingConfig) {
     return (
       <div className="flex justify-center items-center py-20">
-        <Loader2 className="animate-spin text-emerald-500 w-8 h-8" />
+        <Loader2 className="animate-spin text-[#336F1E] w-8 h-8" />
       </div>
     );
   }
@@ -220,20 +220,20 @@ const CryptoPaymentForm = ({
         {/* ── How to pay with crypto ───────────────────────────────────────── */}
         <button
           onClick={() => setShowHowTo((p) => !p)}
-          className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.03] hover:bg-emerald-500/[0.07] transition-colors group"
+          className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-emerald-500/20 bg-[#336F1E]/[0.03] hover:bg-[#336F1E]/[0.07] transition-colors group"
         >
           <div className="flex items-center gap-3">
-            <HelpCircle size={15} className="text-emerald-500 shrink-0" />
+            <HelpCircle size={15} className="text-[#336F1E] shrink-0" />
             <span className="text-[12px] text-slate-400 group-hover:text-slate-300 transition-colors text-left">
               New to crypto? Save{" "}
-              <span className="text-emerald-400 font-bold">
+              <span className="text-[#336F1E] font-bold">
                 {(cryptoDiscount * 100).toFixed(0)}%
               </span>{" "}
               vs card — and skip the{" "}
               <span className="text-amber-400">{(creditCardFee * 100).toFixed(0)}% surcharge</span>.
             </span>
           </div>
-          <span className="text-[11px] text-emerald-500 font-bold uppercase tracking-wider shrink-0 underline underline-offset-2">
+          <span className="text-[11px] text-[#336F1E] font-bold uppercase tracking-wider shrink-0 underline underline-offset-2">
             {showHowTo ? "Hide ↑" : "See how →"}
           </span>
         </button>
@@ -258,7 +258,7 @@ const CryptoPaymentForm = ({
             <div className="p-5 space-y-4">
               {HOW_TO_STEPS.map(({ step, title, body }) => (
                 <div key={step} className="flex gap-4">
-                  <span className="text-[11px] font-black text-emerald-600 tracking-widest shrink-0 mt-0.5 w-5">
+                  <span className="text-[11px] font-black text-[#336F1E] tracking-widest shrink-0 mt-0.5 w-5">
                     {step}
                   </span>
                   <div>
@@ -274,7 +274,7 @@ const CryptoPaymentForm = ({
         {/* ── Order Summary ────────────────────────────────────────────────── */}
         <div className="bg-[#0c0c0e] border border-slate-800 rounded-xl overflow-hidden shadow-xl">
           <div className="px-5 py-4 border-b border-slate-800 flex items-center gap-2 bg-slate-900/30">
-            <Package size={16} className="text-emerald-500" />
+            <Package size={16} className="text-[#336F1E]" />
             <h2 className="text-[11px] font-bold text-slate-100 uppercase tracking-[0.2em]">
               Order Summary
             </h2>
@@ -314,7 +314,7 @@ const CryptoPaymentForm = ({
               {couponDiscount > 0 && (
                 <div className="flex justify-between text-[13px]">
                   <span className="text-slate-400">Promotional Credit</span>
-                  <span className="text-emerald-500 font-mono">−{fmt(couponDiscount)}</span>
+                  <span className="text-[#336F1E] font-mono">−{fmt(couponDiscount)}</span>
                 </div>
               )}
 
@@ -323,7 +323,7 @@ const CryptoPaymentForm = ({
                   <span className="text-slate-400">
                     Institutional Discount ({(subDiscount * 100).toFixed(0)}%)
                   </span>
-                  <span className="text-emerald-500 font-mono">−{fmt(subDiscountAmt)}</span>
+                  <span className="text-[#336F1E] font-mono">−{fmt(subDiscountAmt)}</span>
                 </div>
               )}
 
@@ -332,13 +332,13 @@ const CryptoPaymentForm = ({
                   <span className="text-slate-400">
                     Asset Preference ({(cryptoDiscount * 100).toFixed(0)}%)
                   </span>
-                  <span className="text-emerald-500 font-mono">−{fmt(cryptoDiscountAmt)}</span>
+                  <span className="text-[#336F1E] font-mono">−{fmt(cryptoDiscountAmt)}</span>
                 </div>
               )}
 
               <div className="flex justify-between text-[13px] text-slate-400">
                 <span>Logistics</span>
-                <span className={`font-mono ${shipping === 0 ? "text-emerald-500 uppercase text-[11px] font-bold" : "text-slate-200"}`}>
+                <span className={`font-mono ${shipping === 0 ? "text-[#336F1E] uppercase text-[11px] font-bold" : "text-slate-200"}`}>
                   {shipping === 0 ? "Complimentary" : fmt(shipping)}
                 </span>
               </div>
@@ -359,7 +359,7 @@ const CryptoPaymentForm = ({
                   Inclusive of all research discounts
                 </span>
               </div>
-              <span className="text-emerald-500 font-bold text-3xl font-mono tracking-tighter">
+              <span className="text-[#336F1E] font-bold text-3xl font-mono tracking-tighter">
                 {fmt(grandTotal)}
               </span>
             </div>
@@ -380,7 +380,7 @@ const CryptoPaymentForm = ({
               <>
                 {/* Option 1: Cryptomus Invoice */}
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+                  <div className="flex items-center gap-2 text-[#336F1E] text-xs font-semibold uppercase tracking-wider">
                     <ExternalLink size={12} />
                     <span>Option 1 — Automated Verification</span>
                   </div>
@@ -420,7 +420,7 @@ const CryptoPaymentForm = ({
                   <div className="bg-black/30 rounded-xl p-4 space-y-3">
                     <div className="flex justify-between text-gray-400 text-sm">
                       <span>Amount to send</span>
-                      <span className="text-emerald-400 font-bold font-mono">
+                      <span className="text-[#336F1E] font-bold font-mono">
                         {grandTotal.toFixed(2)} USDC
                       </span>
                     </div>
@@ -433,11 +433,11 @@ const CryptoPaymentForm = ({
                         </code>
                         <button
                        onClick={() => handleCopyAddress(cryptoWalletAddress)}
-                       className="shrink-0 text-gray-400 hover:text-emerald-400 transition-colors"
+                       className="shrink-0 text-gray-400 hover:text-[#336F1E] transition-colors"
                         title={copied ? "Copied!" : "Copy address"}
                          >
                           {copied ? (
-                        <Check size={14} className="text-emerald-400" />
+                        <Check size={14} className="text-[#336F1E]" />
                          ) : (
                         <Copy size={14} />
                           )}
@@ -465,10 +465,10 @@ const CryptoPaymentForm = ({
                       )}
                     </button>
                   ) : (
-                    <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-center">
-                      <CheckCircle className="w-5 h-5 text-emerald-400 mx-auto mb-1" />
-                      <p className="text-emerald-400 text-sm font-semibold">Payment Confirmed!</p>
-                      <p className="text-emerald-400/70 text-xs">Redirecting to confirmation page...</p>
+                    <div className="bg-[#336F1E]/10 border border-emerald-500/30 rounded-xl p-3 text-center">
+                      <CheckCircle className="w-5 h-5 text-[#336F1E] mx-auto mb-1" />
+                      <p className="text-[#336F1E] text-sm font-semibold">Payment Confirmed!</p>
+                      <p className="text-[#336F1E]/70 text-xs">Redirecting to confirmation page...</p>
                     </div>
                   )}
                   
@@ -479,15 +479,15 @@ const CryptoPaymentForm = ({
               </>
             ) : (
               <div className="space-y-4">
-                <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-center">
-                  <p className="text-emerald-400 text-sm font-semibold">Cryptomus Invoice Generated!</p>
+                <div className="bg-[#336F1E]/10 border border-emerald-500/30 rounded-xl p-3 text-center">
+                  <p className="text-[#336F1E] text-sm font-semibold">Cryptomus Invoice Generated!</p>
                 </div>
                 
                 <a
                   href={cryptoInvoice.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full flex items-center justify-center gap-2 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 bg-[#336F1E] hover:bg-[#336F1E] text-white font-bold rounded-xl transition-colors"
                 >
                   Open Cryptomus Payment Page <ExternalLink size={15} />
                 </a>
@@ -520,7 +520,7 @@ const CryptoPaymentForm = ({
                       </button>
                     </div>
                     {copied && (
-                      <p className="text-xs text-emerald-400 text-right">Address copied!</p>
+                      <p className="text-xs text-[#336F1E] text-right">Address copied!</p>
                     )}
                   </div>
                 </div>

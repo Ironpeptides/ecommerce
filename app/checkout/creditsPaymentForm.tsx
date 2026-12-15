@@ -203,9 +203,9 @@ const CreditsPayment = ({
               </div>
 
               {hasSufficientBalance ? (
-                <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/20">
-                  <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-xs text-emerald-400 font-medium">Sufficient</span>
+                <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#336F1E]/15 border border-emerald-500/20">
+                  <CheckCircle className="w-3.5 h-3.5 text-[#336F1E]" />
+                  <span className="text-xs text-[#336F1E] font-medium">Sufficient</span>
                 </div>
               ) : (
                 <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/20">
@@ -228,7 +228,7 @@ const CreditsPayment = ({
           {breakdown.couponDiscount > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-gray-400">Coupon Discount</span>
-              <span className="text-emerald-400 font-mono">-{fmt(breakdown.couponDiscount)}</span>
+              <span className="text-[#336F1E] font-mono">-{fmt(breakdown.couponDiscount)}</span>
             </div>
           )}
           {breakdown.subDiscountAmt > 0 && (
@@ -236,12 +236,12 @@ const CreditsPayment = ({
               <span className="text-gray-400">
                 Subscriber Discount ({((pricingConfig?.subDiscount || 0) * 100).toFixed(0)}%)
               </span>
-              <span className="text-emerald-400 font-mono">-{fmt(breakdown.subDiscountAmt)}</span>
+              <span className="text-[#336F1E] font-mono">-{fmt(breakdown.subDiscountAmt)}</span>
             </div>
           )}
           <div className="flex justify-between text-sm">
             <span className="text-gray-400">Shipping</span>
-            <span className={`font-mono ${breakdown.shipping === 0 ? "text-emerald-400" : "text-white"}`}>
+            <span className={`font-mono ${breakdown.shipping === 0 ? "text-[#336F1E]" : "text-white"}`}>
               {breakdown.shipping === 0 ? "FREE" : fmt(breakdown.shipping)}
             </span>
           </div>

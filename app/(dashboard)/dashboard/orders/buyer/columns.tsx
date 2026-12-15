@@ -38,7 +38,7 @@ const ORDER_STATUS_STYLES: Record<string, string> = {
   CONFIRMED:  "bg-blue-500/10 text-blue-600 border-blue-500/30",
   PROCESSING: "bg-blue-500/10 text-blue-600 border-blue-500/30",
   SHIPPED:    "bg-indigo-500/10 text-indigo-600 border-indigo-500/30",
-  DELIVERED:  "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
+  DELIVERED:  "bg-[#336F1E]/10 text-[#336F1E] border-emerald-500/30",
   CANCELLED:  "bg-red-500/10 text-red-600 border-red-500/30",
   REFUNDED:   "bg-orange-500/10 text-orange-600 border-orange-500/30",
 };
@@ -46,7 +46,7 @@ const ORDER_STATUS_STYLES: Record<string, string> = {
 const PAYMENT_STATUS_STYLES: Record<string, string> = {
   UNPAID:           "bg-red-500/10 text-red-600 border-red-500/30",
   PENDING_APPROVAL: "bg-amber-500/10 text-amber-600 border-amber-500/30",
-  PAID:             "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
+  PAID:             "bg-[#336F1E]/10 text-[#336F1E] border-emerald-500/30",
   PARTIALLY_PAID:   "bg-blue-500/10 text-blue-600 border-blue-500/30",
   REFUNDED:         "bg-orange-500/10 text-orange-600 border-orange-500/30",
   FAILED:           "bg-red-500/10 text-red-600 border-red-500/30",
@@ -159,7 +159,7 @@ export const columns: ColumnDef<Order>[] = [
       <div className="flex flex-col">
         <span className="font-semibold text-sm">{usd(row.original.totalAmount)}</span>
         {row.original.discountAmount > 0 && (
-          <span className="text-xs text-emerald-600">
+          <span className="text-xs text-[#336F1E]">
             -{usd(row.original.discountAmount)} saved
           </span>
         )}

@@ -23,7 +23,7 @@ const feedbackTypeColors = {
   FEATURE_REQUEST:
     "text-blue-600 bg-blue-100 dark:bg-blue-900/50 dark:text-blue-400",
   IMPROVEMENT:
-    "text-emerald-600 bg-emerald-100 dark:bg-emerald-900/50 dark:text-emerald-400",
+    "text-[#336F1E] bg-emerald-100 dark:bg-emerald-900/50 dark:text-[#336F1E]",
   THANKS: "text-blue-600 bg-blue-100 dark:bg-blue-900/50 dark:text-blue-400",
   OTHER: "text-slate-600 bg-slate-100 dark:bg-slate-900/50 dark:text-slate-400",
 };
@@ -34,9 +34,9 @@ const statusColors = {
   IN_PROGRESS:
     "text-blue-600 bg-blue-100 dark:bg-blue-900/50 dark:text-blue-400",
   COMPLETED:
-    "text-emerald-600 bg-emerald-100 dark:bg-emerald-900/50 dark:text-emerald-400",
+    "text-[#336F1E] bg-emerald-100 dark:bg-emerald-900/50 dark:text-[#336F1E]",
   APPROVED:
-    "text-emerald-600 bg-emerald-100 dark:bg-emerald-900/50 dark:text-emerald-400",
+    "text-[#336F1E] bg-emerald-100 dark:bg-emerald-900/50 dark:text-[#336F1E]",
   REJECTED: "text-red-600 bg-red-100 dark:bg-red-900/50 dark:text-red-400",
 };
 // Define the status type

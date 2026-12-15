@@ -117,7 +117,7 @@ const ReUsableHero: React.FC<HeroProps> = ({
       background: theme === "light" ? "bg-emerald-50" : "bg-green-950",
       grid: `bg-[linear-gradient(to_right,#134e13${themeStyles[theme].grid.opacity}_1px,transparent_1px),linear-gradient(to_bottom,#134e13${themeStyles[theme].grid.opacity}_1px,transparent_1px)]`,
       gradient: "from-lime-400 via-green-400 to-emerald-400",
-      blur: ["bg-lime-500/30", "bg-green-500/20", "bg-emerald-500/20"],
+      blur: ["bg-lime-500/30", "bg-green-500/20", "bg-[#336F1E]/20"],
       floating:
         theme === "light"
           ? "bg-green-100/50 border-green-200"
@@ -252,7 +252,7 @@ const ReUsableHero: React.FC<HeroProps> = ({
         ? `bg-[linear-gradient(to_right,currentColor_0.4px,transparent_1px),linear-gradient(to_bottom,currentColor_0.4px,transparent_1px)]`
         : `bg-[linear-gradient(to_right,#134e13${themeStyles[theme].grid.opacity}_1px,transparent_1px),linear-gradient(to_bottom,#134e13${themeStyles[theme].grid.opacity}_1px,transparent_1px)]`,
       gradient: customGradient || "from-lime-400 via-green-400 to-emerald-400",
-      blur: ["bg-lime-500/30", "bg-green-500/20", "bg-emerald-500/20"],
+      blur: ["bg-lime-500/30", "bg-green-500/20", "bg-[#336F1E]/20"],
       floating:
         theme === "light"
           ? "bg-green-100/50 border-green-200"

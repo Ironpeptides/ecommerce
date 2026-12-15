@@ -40,7 +40,7 @@ export default function AgeGateModal() {
         <div className="flex gap-3 justify-center">
           <button
             onClick={handleYes}
-            className="px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl transition-colors"
+            className="px-8 py-3 bg-[#336F1E] hover:bg-[#336F1E] text-white font-semibold rounded-xl transition-colors"
           >
             I am 18+
           </button>

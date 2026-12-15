@@ -65,24 +65,39 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {/* Support widget remains deferred cleanly */}
         <Script
-          id="support-widget"
-          strategy="lazyOnload"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                var load = function() {
-                  var s = document.createElement('script');
-                  s.src = 'https://vilyo-customer-care-support.vercel.app/widget.js';
-                  s.setAttribute('data-id', '229453f0-f0c2-4ef8-95ed-b4d67be6a955');
-                  document.body.appendChild(s);
-                };
-                'requestIdleCallback' in window
-                  ? requestIdleCallback(load, { timeout: 4000 })
-                  : setTimeout(load, 4000);
-              })();
-            `,
-          }}
-        />
+  id="support-widget"
+  strategy="lazyOnload"
+  dangerouslySetInnerHTML={{
+    __html: `
+      (function() {
+        var style = document.createElement('style');
+        style.id = 'support-widget-nav-clearance';
+        style.textContent = \`
+          @media (max-width: 1023px) {
+            [data-vilyo-widget],
+            [id*="vilyo"],
+            [class*="vilyo-widget"],
+            iframe[src*="vilyo-customer-care-support"] {
+              bottom: calc(env(safe-area-inset-bottom) + 5.75rem) !important;
+              transition: bottom 250ms ease, transform 250ms ease;
+            }
+          }
+        \`;
+        document.head.appendChild(style);
+
+        var load = function() {
+          var s = document.createElement('script');
+          s.src = 'https://vilyo-customer-care-support.vercel.app/widget.js';
+          s.setAttribute('data-id', '229453f0-f0c2-4ef8-95ed-b4d67be6a955');
+          document.body.appendChild(s);
+        };
+        'requestIdleCallback' in window
+          ? requestIdleCallback(load, { timeout: 4000 })
+          : setTimeout(load, 4000);
+      })();
+    `,
+  }}
+/>
       </body>
     </html>
   );

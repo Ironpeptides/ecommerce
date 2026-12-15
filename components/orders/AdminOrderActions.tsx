@@ -124,7 +124,7 @@ export function AdminOrderActions({ order }: Props) {
             <div className="flex gap-2">
               <Button
                 size="sm"
-                className="flex-1 gap-1.5 bg-emerald-600 hover:bg-emerald-700"
+                className="flex-1 gap-1.5 bg-[#336F1E] hover:bg-emerald-700"
                 onClick={handleApprove}
                 disabled={isPending}
               >

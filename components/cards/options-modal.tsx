@@ -29,7 +29,7 @@ const OptionsModal = ({ product, options, onClose, onConfirm }: OptionsModalProp
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
           <div>
             <h2 className="text-sm font-semibold text-gray-100 line-clamp-1">{product?.name}</h2>
-            <p className="text-xs text-emerald-500 mt-0.5">{product?.category?.title}</p>
+            <p className="text-xs text-[#336F1E] mt-0.5">{product?.category?.title}</p>
           </div>
           <button
             onClick={onClose}
@@ -54,17 +54,17 @@ const OptionsModal = ({ product, options, onClose, onConfirm }: OptionsModalProp
                 aria-pressed={isSelected}
                 className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-medium transition-all ${
                   isSelected
-                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
+                    ? "border-emerald-500 bg-[#336F1E]/10 text-[#336F1E]"
                     : "border-white/10 bg-white/5 text-gray-300 hover:border-white/20 hover:bg-white/10"
                 }`}
               >
                 <span>{opt.label}</span>
                 {opt.price !== undefined && (
-                  <span className={`text-xs font-bold ${isSelected ? "text-emerald-400" : "text-gray-500"}`}>
+                  <span className={`text-xs font-bold ${isSelected ? "text-[#336F1E]" : "text-gray-500"}`}>
                     ${opt.price.toFixed(2)}
                   </span>
                 )}
-                {isSelected && <Check size={14} className="text-emerald-500 ml-2 shrink-0" />}
+                {isSelected && <Check size={14} className="text-[#336F1E] ml-2 shrink-0" />}
               </button>
             );
           })}
@@ -81,7 +81,7 @@ const OptionsModal = ({ product, options, onClose, onConfirm }: OptionsModalProp
           <button
             disabled={!selected}
             onClick={() => selected && onConfirm(selected)}
-            className="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-emerald-600 text-white hover:bg-emerald-500 active:scale-95"
+            className="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-[#336F1E] text-white hover:bg-[#336F1E] active:scale-95"
           >
             Add to Cart
           </button>

@@ -214,7 +214,7 @@ const hasDiscount = originalPrice > currentPrice;
                 priority
               />
               {hasDiscount && (
-                <div className="absolute top-4 left-4 bg-emerald-600 text-white text-xs font-bold px-2 py-1 rounded">
+                <div className="absolute top-4 left-4 bg-[#336F1E] text-white text-xs font-bold px-2 py-1 rounded">
                   Save ${(originalPrice - currentPrice).toFixed(2)}
                 </div>
               )}
@@ -254,7 +254,7 @@ const hasDiscount = originalPrice > currentPrice;
             <div>
               <Link
                 href={`/category/${product.category?.slug}`}
-                className="text-emerald-500 text-xs uppercase font-bold tracking-widest hover:underline"
+                className="text-[#336F1E] text-xs uppercase font-bold tracking-widest hover:underline"
               >
                 {product.category?.title}
               </Link>
@@ -278,7 +278,7 @@ const hasDiscount = originalPrice > currentPrice;
                 <span className="text-gray-500 line-through">${originalPrice.toFixed(2)}</span>
               )}
               {hasDiscount && (
-                <span className="text-emerald-500 text-sm font-medium">
+                <span className="text-[#336F1E] text-sm font-medium">
                   {Math.round(((originalPrice - currentPrice) / originalPrice) * 100)}% off
                 </span>
               )}
@@ -306,14 +306,14 @@ const hasDiscount = originalPrice > currentPrice;
                       }}
                       className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all ${
                         selectedVariant?.id === variant.id
-                          ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
+                          ? "border-emerald-500 bg-[#336F1E]/10 text-[#336F1E]"
                           : "border-white/10 bg-white/5 text-gray-300 hover:border-white/20"
                       } ${variant.stock <= 0 ? "opacity-50 cursor-not-allowed" : ""}`}
                       disabled={variant.stock <= 0}
                     >
                       {variant.value} {variant.unit}
                      {variant.price != null && variant.price !== product.salePrice && (
-                     <span className="ml-2 text-xs text-emerald-500">
+                     <span className="ml-2 text-xs text-[#336F1E]">
                      ${variant.price.toFixed(2)}
                      </span>
 )}
@@ -360,8 +360,8 @@ const hasDiscount = originalPrice > currentPrice;
                   isOutOfStock
                     ? "bg-gray-800 text-gray-500 cursor-not-allowed"
                     : isInCart
-                    ? "bg-emerald-700 text-emerald-300 cursor-not-allowed"
-                    : "bg-emerald-600 text-white hover:bg-emerald-500 active:scale-95"
+                    ? "bg-emerald-700 text-[#336F1E] cursor-not-allowed"
+                    : "bg-[#336F1E] text-white hover:bg-[#336F1E] active:scale-95"
                 }`}
               >
                 <ShoppingBag size={18} />
@@ -407,7 +407,7 @@ const hasDiscount = originalPrice > currentPrice;
             <button
               onClick={() => setActiveTab("description")}
               className={`pb-3 text-sm font-medium transition-colors ${
-                activeTab === "description" ? "text-emerald-500 border-b-2 border-emerald-500" : "text-gray-400 hover:text-white"
+                activeTab === "description" ? "text-[#336F1E] border-b-2 border-emerald-500" : "text-gray-400 hover:text-white"
               }`}
             >
               Description
@@ -415,7 +415,7 @@ const hasDiscount = originalPrice > currentPrice;
             <button
               onClick={() => setActiveTab("specifications")}
               className={`pb-3 text-sm font-medium transition-colors ${
-                activeTab === "specifications" ? "text-emerald-500 border-b-2 border-emerald-500" : "text-gray-400 hover:text-white"
+                activeTab === "specifications" ? "text-[#336F1E] border-b-2 border-emerald-500" : "text-gray-400 hover:text-white"
               }`}
             >
               Specifications
@@ -423,7 +423,7 @@ const hasDiscount = originalPrice > currentPrice;
             <button
               onClick={() => setActiveTab("reviews")}
               className={`pb-3 text-sm font-medium transition-colors ${
-                activeTab === "reviews" ? "text-emerald-500 border-b-2 border-emerald-500" : "text-gray-400 hover:text-white"
+                activeTab === "reviews" ? "text-[#336F1E] border-b-2 border-emerald-500" : "text-gray-400 hover:text-white"
               }`}
             >
               Reviews ({product.reviews?.length || 0})
@@ -534,7 +534,7 @@ const hasDiscount = originalPrice > currentPrice;
                     />
                   </div>
                   <div className="p-3">
-                    <p className="text-emerald-500 text-[10px] uppercase font-bold">{relatedProduct.category?.title}</p>
+                    <p className="text-[#336F1E] text-[10px] uppercase font-bold">{relatedProduct.category?.title}</p>
                     <h3 className="text-sm font-medium text-white line-clamp-1 mt-1">{relatedProduct.name}</h3>
                     <p className="text-sm font-bold text-white mt-2">${relatedProduct.salePrice?.toFixed(2)}</p>
                   </div>

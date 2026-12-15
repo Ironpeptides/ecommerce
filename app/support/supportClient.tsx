@@ -26,7 +26,7 @@ const STATUS_CONFIG = {
   PENDING:     { label: "Pending",     color: "text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/20" },
   IN_PROGRESS: { label: "In Progress", color: "text-blue-400",   bg: "bg-blue-500/10   border-blue-500/20"   },
   APPROVED:    { label: "Approved",    color: "text-green-400",  bg: "bg-green-500/10  border-green-500/20"  },
-  COMPLETED:   { label: "Completed",   color: "text-emerald-400",bg: "bg-emerald-500/10 border-emerald-500/20"},
+  COMPLETED:   { label: "Completed",   color: "text-[#336F1E]",bg: "bg-[#336F1E]/10 border-emerald-500/20"},
   REJECTED:    { label: "Rejected",    color: "text-red-400",    bg: "bg-red-500/10    border-red-500/20"    },
 };
 
@@ -114,7 +114,7 @@ export function SupportClient({
 
         {/* ── Header ── */}
         <div className="text-center space-y-3">
-          <p className="text-xs text-emerald-500 uppercase tracking-widest font-bold">Support</p>
+          <p className="text-xs text-[#336F1E] uppercase tracking-widest font-bold">Support</p>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">How can we help?</h1>
           <p className="text-gray-400 text-sm max-w-md mx-auto">
             Chat with us on WhatsApp for instant replies, or submit a ticket and we'll respond within 24 hours.
@@ -123,12 +123,12 @@ export function SupportClient({
 
         {/* ── Product context banner (shown when coming from a product page) ── */}
         {productName && (
-          <div className="flex items-center gap-4 p-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/5">
-            <div className="bg-emerald-500/10 rounded-xl p-3 flex-shrink-0">
-              <Package className="h-5 w-5 text-emerald-400" />
+          <div className="flex items-center gap-4 p-4 rounded-2xl border border-emerald-500/20 bg-[#336F1E]/5">
+            <div className="bg-[#336F1E]/10 rounded-xl p-3 flex-shrink-0">
+              <Package className="h-5 w-5 text-[#336F1E]" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-emerald-500 font-bold uppercase tracking-widest mb-0.5">
+              <p className="text-xs text-[#336F1E] font-bold uppercase tracking-widest mb-0.5">
                 Asking about a product
               </p>
               <p className="text-sm font-medium text-white truncate">{productName}</p>
@@ -153,7 +153,7 @@ export function SupportClient({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-start gap-4 p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-emerald-500/40 hover:bg-emerald-500/5 transition-all"
+            className="group flex items-start gap-4 p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-emerald-500/40 hover:bg-[#336F1E]/5 transition-all"
           >
             <div className="bg-[#25D366]/10 rounded-xl p-3 flex-shrink-0 group-hover:bg-[#25D366]/20 transition-colors">
               <svg className="h-6 w-6 text-[#25D366]" fill="currentColor" viewBox="0 0 24 24">
@@ -161,14 +161,14 @@ export function SupportClient({
               </svg>
             </div>
             <div>
-              <p className="font-semibold text-sm text-white group-hover:text-emerald-400 transition-colors">
+              <p className="font-semibold text-sm text-white group-hover:text-[#336F1E] transition-colors">
                 WhatsApp — Instant Reply
               </p>
               <p className="text-xs text-gray-400 mt-1 leading-relaxed">
                 Chat directly with our team. Typical response in under 5 minutes during business hours.
               </p>
-              <p className="text-xs text-emerald-500 font-medium mt-2 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block" />
+              <p className="text-xs text-[#336F1E] font-medium mt-2 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#336F1E] animate-pulse inline-block" />
                 Online now
               </p>
             </div>
@@ -225,7 +225,7 @@ export function SupportClient({
                     onClick={() => setTicketType(t.value)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                       ticketType === t.value
-                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
+                        ? "border-emerald-500 bg-[#336F1E]/10 text-[#336F1E]"
                         : "border-white/10 bg-white/5 text-gray-400 hover:border-white/20 hover:text-white"
                     }`}
                   >
@@ -267,7 +267,7 @@ export function SupportClient({
             <button
               type="submit"
               disabled={submitting || !user}
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#336F1E] hover:bg-[#336F1E] text-white text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               {submitting
                 ? <><Loader2 className="h-4 w-4 animate-spin" /> Submitting...</>

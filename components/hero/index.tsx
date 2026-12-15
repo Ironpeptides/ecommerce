@@ -35,13 +35,13 @@ const Hero = () => {
             <div className="flex flex-col items-start space-y-7">
 
               {/* Purity badge */}
-              <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-emerald-500/5 border border-emerald-500/20">
+              <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#336F1E]/5 border border-emerald-500/20">
                 {/*
                   Pulse only on the dot — not the whole badge wrapper.
                   Animating a large element forces composite layers unnecessarily.
                 */}
-                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <p className="text-[11px] md:text-xs font-semibold tracking-widest text-emerald-400 uppercase">
+                <span className="flex h-2 w-2 rounded-full bg-[#336F1E] animate-pulse" />
+                <p className="text-[11px] md:text-xs font-semibold tracking-widest text-[#336F1E] uppercase">
                   99.6% Purity Verified · ISO Certified Laboratory
                 </p>
               </div>
@@ -55,7 +55,7 @@ const Hero = () => {
                     uses `font-display: swap` and the woff2 is preloaded in <head>
                     so this span never causes an invisible-text flash.
                   */}
-                  <span className="text-emerald-500 italic font-serif">
+                  <span className="text-[#336F1E] italic font-serif">
                     At an<br className="hidden sm:block" /> Affordable Price
                   </span>
                 </h1>
@@ -69,7 +69,7 @@ const Hero = () => {
               {/* CTA */}
               <Link
                 href="/products"
-                className="flex items-center gap-2 rounded-md bg-emerald-600 px-8 py-4 font-bold text-white transition-all hover:bg-emerald-500 active:scale-95 shadow-lg shadow-emerald-900/30"
+                className="flex items-center gap-2 rounded-md bg-[#336F1E] px-8 py-4 font-bold text-white transition-all hover:bg-[#336F1E] active:scale-95 shadow-lg shadow-emerald-900/30"
               >
                 Browse Catalog
                 <MoveRight className="h-4 w-4" />
@@ -86,7 +86,7 @@ const Hero = () => {
                     width="90"
                     height="14"
                     viewBox="0 0 90 14"
-                    fill="none"
+                    fill="#336F1E"
                     xmlns="http://www.w3.org/2000/svg"
                     aria-label="5 stars"
                   >
@@ -177,13 +177,13 @@ const Hero = () => {
 
                 {/* Top-left live badge */}
                 <div className="absolute top-4 left-4 flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-sm border border-white/10">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Live Batch</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#336F1E] animate-pulse" />
+                  <span className="text-[10px] font-bold text-[#336F1E] uppercase tracking-widest">Live Batch</span>
                 </div>
 
                 {/* Top-right purity chip */}
-                <div className="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 backdrop-blur-sm">
-                  <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-widest">99.6% Pure</span>
+                <div className="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-[#336F1E]/20 border border-emerald-500/30 backdrop-blur-sm">
+                  <span className="text-[10px] font-bold text-[#336F1E] uppercase tracking-widest">99.6% Pure</span>
                 </div>
 
                 {/* Bottom data overlay */}
@@ -195,7 +195,7 @@ const Hero = () => {
                         <p className="text-white font-mono text-sm font-semibold">#B-992-PX</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest mb-0.5">Stability Verified</p>
+                        <p className="text-[10px] text-[#336F1E] font-bold uppercase tracking-widest mb-0.5">Stability Verified</p>
                         <p className="text-white text-sm font-semibold">T-Grade Certification</p>
                       </div>
                     </div>

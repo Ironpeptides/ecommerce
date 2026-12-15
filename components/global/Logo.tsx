@@ -20,7 +20,7 @@ export default function Logo({
       href={href}
       aria-label="Biomatrixlabs Home"
       className={`group flex items-center gap-2.5 rounded-lg transition-opacity duration-200 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${
-        isDarkBg ? "focus-visible:outline-cyan-500" : "focus-visible:outline-blue-600"
+        isDarkBg ? "focus-visible:outline-[#336F1E]" : "focus-visible:outline-[#336F1E]"
       } ${className}`}
     >
       {/* Logo Mark */}
@@ -28,8 +28,8 @@ export default function Logo({
         <Image
           src="/images/biomatrix-logo.jpeg"
           alt="Biomatrixlabs icon"
-          width={36}
-          height={36}
+          width={100}
+          height={100}
           className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           priority
         />
@@ -44,7 +44,7 @@ export default function Logo({
         Biomatrix
         <span
           className={`ml-0.5 font-medium ${
-            isDarkBg ? "text-cyan-400 group-hover:text-cyan-300" : "text-cyan-600 group-hover:text-cyan-700"
+            isDarkBg ? "text-[#336F1E] group-hover:text-[#336F1E]" : "text-[#336F1E] group-hover:text-[#336F1E]"
           }`}
         >
           labs

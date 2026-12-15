@@ -57,8 +57,8 @@ const ShopCard: React.FC<ShopCardProps> = ({shop}) => {
         <div className='px-5 pb-5 pt-3 text-center'>
             <div className='flex items-center justify-center gap-2'>
                 {/* Visual indicator for verified labs (Optional UX boost) */}
-                <Sparkles size={14} className='text-emerald-500 opacity-60' />
-                <h3 className='text-base font-semibold text-white group-hover:text-emerald-400 transition-colors'>
+                <Sparkles size={14} className='text-[#336F1E] opacity-60' />
+                <h3 className='text-base font-semibold text-white group-hover:text-[#336F1E] transition-colors'>
                     {shop?.name}
                 </h3>
             </div>
@@ -71,7 +71,7 @@ const ShopCard: React.FC<ShopCardProps> = ({shop}) => {
             <div className='flex items-center justify-center text-[11px] text-gray-400 mt-3 gap-3 flex-wrap border-t border-white/5 pt-3'>
                 {shop.address && (
                     <span className='flex items-center gap-1.5 max-w-[140px]'>
-                        <MapPin className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
+                        <MapPin className="w-3.5 h-3.5 shrink-0 text-[#336F1E]" />
                         <span className="truncate">{shop.address}</span>
                     </span>
                 )}
@@ -85,7 +85,7 @@ const ShopCard: React.FC<ShopCardProps> = ({shop}) => {
             {/* Category - Refined tag design */}
             {shop?.category && (
                 <div className='mt-4 flex flex-wrap justify-center gap-2 text-[10px] tracking-wider uppercase font-bold'>
-                    <span className='bg-emerald-500/5 border border-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full backdrop-blur-sm'>
+                    <span className='bg-[#336F1E]/5 border border-emerald-500/20 text-[#336F1E] px-3 py-1 rounded-full backdrop-blur-sm'>
                         {shop.category} Facility
                     </span>
                 </div>
@@ -96,7 +96,7 @@ const ShopCard: React.FC<ShopCardProps> = ({shop}) => {
                 <Link
                 //href={`/shop/${shop.id}`}
                 href={`/`}
-                className='inline-flex items-center gap-1.5 text-xs text-white font-bold tracking-tight bg-white/5 hover:bg-emerald-600 px-5 py-2.5 rounded-full transition-all active:scale-95'
+                className='inline-flex items-center gap-1.5 text-xs text-white font-bold tracking-tight bg-white/5 hover:bg-[#336F1E] px-5 py-2.5 rounded-full transition-all active:scale-95'
                 >
                     Access Laboratory Data
                 <ArrowUpRight className='w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5' />

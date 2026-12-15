@@ -97,7 +97,7 @@ export default function RegisterForm() {
       <div className="flex items-center justify-center py-16 px-6 relative">
         
         {/* Subtle background glow */}
-        <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-emerald-500/5 blur-[100px]" />
+        <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#336F1E]/5 blur-[100px]" />
 
         <div className="relative w-full max-w-md space-y-8">
           
@@ -113,7 +113,7 @@ export default function RegisterForm() {
             </h1>
             <p className="text-zinc-400 text-sm">
               Join{" "}
-              <span className="text-emerald-400 font-medium">Biomatrixlabs</span>{" "}
+              <span className="text-[#336F1E] font-medium">Biomatrixlabs</span>{" "}
               to get started today.
             </p>
           </div>
@@ -203,7 +203,7 @@ export default function RegisterForm() {
               title="Create Account"
               loadingTitle="Creating account…"
               loading={loading}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold transition-colors"
+              className="w-full bg-[#336F1E] hover:bg-[#336F1E] text-zinc-950 font-semibold transition-colors"
               loaderIcon={Loader2}
               showIcon={false}
             />
@@ -241,7 +241,7 @@ export default function RegisterForm() {
             Already have an account?{" "}
             <Link
               href="/login"
-              className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
+              className="text-[#336F1E] hover:text-[#336F1E] font-medium transition-colors"
             >
               Sign in
             </Link>
@@ -258,7 +258,7 @@ export default function RegisterForm() {
         }}
       >
         {/* Corner accent matching homepage style */}
-        <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-emerald-500/5 blur-[80px]" />
+        <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-[#336F1E]/5 blur-[80px]" />
         <CustomCarousel />
       </div>
     </div>

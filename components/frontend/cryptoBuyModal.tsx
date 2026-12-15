@@ -264,10 +264,10 @@ export function CryptoBuyModal({ onClose }: { onClose: () => void }) {
           {/* ── Pro Tip (last step) ── */}
           {isLast && (
             <div className="px-4 sm:px-6 pb-3">
-              <div className="flex items-start gap-3 p-3 sm:p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 p-3 sm:p-4 rounded-xl bg-[#336F1E]/5 border border-emerald-500/20">
+                <CheckCircle2 className="h-4 w-4 text-[#336F1E] flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-xs font-bold text-emerald-400 mb-1">Pro Tip</p>
+                  <p className="text-xs font-bold text-[#336F1E] mb-1">Pro Tip</p>
                   <p className="text-xs text-gray-300 leading-relaxed">{platform.tip}</p>
                 </div>
               </div>
@@ -286,7 +286,7 @@ export function CryptoBuyModal({ onClose }: { onClose: () => void }) {
                     className="w-full flex items-center gap-3 text-left p-2.5 rounded-lg hover:bg-white/5 transition-colors"
                   >
                     <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${
-                      i <= activeStep ? "bg-emerald-500/20 text-emerald-400" : "bg-white/10 text-gray-400"
+                      i <= activeStep ? "bg-[#336F1E]/20 text-[#336F1E]" : "bg-white/10 text-gray-400"
                     }`}>
                       {i < activeStep ? "✓" : i + 1}
                     </div>

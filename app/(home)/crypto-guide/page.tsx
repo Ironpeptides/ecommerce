@@ -157,7 +157,7 @@ const PlatformGuide = ({ platform }: { platform: Platform }) => {
               <div
                 className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5 transition-all ${
                   done
-                    ? "bg-emerald-500/20 text-emerald-400"
+                    ? "bg-[#336F1E]/20 text-[#336F1E]"
                     : active
                     ? `${platform.bg} ${platform.accent}`
                     : "bg-white/10 text-gray-500"
@@ -267,10 +267,10 @@ const PlatformGuide = ({ platform }: { platform: Platform }) => {
 
         {/* Pro tip on last step */}
         {isLast && (
-          <div className="flex items-start gap-3 p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
-            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 p-4 rounded-xl bg-[#336F1E]/5 border border-emerald-500/20">
+            <CheckCircle2 className="h-4 w-4 text-[#336F1E] shrink-0 mt-0.5" />
             <div>
-              <p className="text-xs font-bold text-emerald-400 mb-1">Pro Tip</p>
+              <p className="text-xs font-bold text-[#336F1E] mb-1">Pro Tip</p>
               <p className="text-sm text-gray-300 leading-relaxed">{platform.tip}</p>
             </div>
           </div>

@@ -145,12 +145,12 @@ function PaymentFailedContent() {
                   Still having issues? Our support team is here to help
                 </p>
                 <div className="flex justify-center gap-4">
-                  <button className="inline-flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300 transition-colors">
+                  <button className="inline-flex items-center gap-2 text-sm text-[#336F1E] hover:text-[#336F1E] transition-colors">
                     <Mail className="w-4 h-4" />
                     support@biomatrixlabs.fit
                   </button>
                   <span className="text-slate-600">|</span>
-                  <button className="inline-flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300 transition-colors">
+                  <button className="inline-flex items-center gap-2 text-sm text-[#336F1E] hover:text-[#336F1E] transition-colors">
                     <MessageCircle className="w-4 h-4" />
                     Live Chat
                   </button>

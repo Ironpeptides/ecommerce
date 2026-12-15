@@ -20,7 +20,7 @@ const STATUS_META: Record<OrderStatus, { icon: React.ElementType; color: string;
   CONFIRMED:  { icon: CheckCircle2, color: "text-blue-500",  label: "Confirmed" },
   PROCESSING: { icon: Package,     color: "text-blue-500", label: "Processing" },
   SHIPPED:    { icon: Truck,       color: "text-indigo-500", label: "Shipped" },
-  DELIVERED:  { icon: Home,        color: "text-emerald-500", label: "Delivered" },
+  DELIVERED:  { icon: Home,        color: "text-[#336F1E]", label: "Delivered" },
   CANCELLED:  { icon: XCircle,     color: "text-red-500",    label: "Cancelled" },
   REFUNDED:   { icon: RotateCcw,   color: "text-orange-500", label: "Refunded" },
 };

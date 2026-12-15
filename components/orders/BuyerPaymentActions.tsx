@@ -52,13 +52,13 @@ export function BuyerPaymentActions({ orderId, totalAmount }: Props) {
     return (
       <div className="rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/20 p-6 flex flex-col items-center text-center gap-3">
         <div className="h-12 w-12 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
-          <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+          <CheckCircle2 className="h-6 w-6 text-[#336F1E]" />
         </div>
         <div>
-          <p className="font-semibold text-emerald-800 dark:text-emerald-400">
+          <p className="font-semibold text-emerald-800 dark:text-[#336F1E]">
             Payment submitted!
           </p>
-          <p className="text-sm text-emerald-700 dark:text-emerald-500 mt-1">
+          <p className="text-sm text-emerald-700 dark:text-[#336F1E] mt-1">
             Our team will review and confirm your payment shortly.
           </p>
         </div>
@@ -110,7 +110,7 @@ export function BuyerPaymentActions({ orderId, totalAmount }: Props) {
               </p>
               {proofUrl ? (
                 <div className="flex items-center gap-3 p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-[#336F1E] flex-shrink-0" />
                   <span className="text-xs text-emerald-700 flex-1 truncate">
                     Screenshot uploaded
                   </span>

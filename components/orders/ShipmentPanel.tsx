@@ -106,7 +106,7 @@ export function ShipmentPanel({ orderId, shipments, orderStatus }: Props) {
                 <span>Est. delivery: {new Date(shipment.estimatedDelivery).toLocaleDateString()}</span>
               )}
               {shipment.deliveredAt && (
-                <span className="text-emerald-600 font-medium">
+                <span className="text-[#336F1E] font-medium">
                   Delivered: {new Date(shipment.deliveredAt).toLocaleDateString()}
                 </span>
               )}

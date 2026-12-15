@@ -6,23 +6,28 @@ import { ReactNode } from "react";
 import { PremiumProvider } from "@/components/providers/premium-provider";
 import ClientModals from "@/components/modals/ClientModals";
 import GrandOpeningBanner from "@/components/frontend/grand-opening-banner";
+import { getProductCategories } from "@/actions/products";
 
 export default async function HomeLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const session = await getServerSession(authOptions);
+  const [session, categories] = await Promise.all([
+    getServerSession(authOptions),
+    getProductCategories(undefined),
+  ]);
+
   const isSubscribed = session?.user?.subscriptionStatus === "active" || false;
 
   return (
-    <div className="bg-[#0a0a0b] text-slate-200 selection:bg-emerald-500/30 selection:text-emerald-200">
+    <div className="bg-[#0a0a0b] text-slate-200 selection:bg-[#336F1E]/30 selection:text-[#336F1E]">
       <PremiumProvider>
         {/* Lazy‑loaded Client Modals – JS loaded only when needed */}
         <ClientModals isSubscribed={isSubscribed} />
 
         {/* ANNOUNCEMENT BANNER */}
-        <div className="sticky top-0 z-[60] w-full h-12 flex items-center border-b border-[#2860c0] bg-[#3370D1] overflow-hidden">
+        <div className="sticky top-0 z-[60] w-full h-12 flex items-center border-b border-[#48ff06] bg-[#336F1E] overflow-hidden">
           <div className="relative flex w-full overflow-hidden">
             <div className="animate-marquee flex items-center whitespace-nowrap">
               {[1, 2].map((i) => (
@@ -90,7 +95,7 @@ export default async function HomeLayout({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed left-[-10%] top-[-10%] h-[500px] w-[500px] rounded-full bg-emerald-600/5 blur-[120px]"
+          className="pointer-events-none fixed left-[-10%] top-[-10%] h-[500px] w-[500px] rounded-full bg-[#336F1E]/5 blur-[120px]"
         />
         <div
           aria-hidden="true"
@@ -102,7 +107,7 @@ export default async function HomeLayout({
         />
 
         <div className="relative flex min-h-screen flex-col">
-          <SiteHeader session={session} />
+          <SiteHeader session={session} categories={categories} />
           <main className="flex-1 w-full flex flex-col min-h-[70vh] transition-all duration-700 ease-in-out">
             {children}
           </main>

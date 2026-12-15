@@ -84,7 +84,7 @@ export function PeptideInfoContent({
               onClick={() => setActiveTab(tab.key)}
               className={`px-4 py-2 text-sm font-medium rounded-full transition-all ${
                 activeTab === tab.key
-                  ? "bg-emerald-600/20 text-emerald-400 border border-emerald-500/30"
+                  ? "bg-[#336F1E]/20 text-[#336F1E] border border-emerald-500/30"
                   : "text-gray-400 hover:text-white hover:bg-white/5"
               }`}
             >
@@ -112,7 +112,7 @@ export function PeptideInfoContent({
               <div className="mt-4">
                 <Link
                   href={`/peptides/${slug}/${activeTab}`}
-                  className="text-emerald-400 text-sm hover:underline"
+                  className="text-[#336F1E] text-sm hover:underline"
                 >
                   → Read the full {tabs.find((t) => t.key === activeTab)?.label.toLowerCase()} guide for {peptide.name}
                 </Link>
@@ -128,7 +128,7 @@ export function PeptideInfoContent({
                   key={i}
                   className="bg-white/5 border border-white/10 rounded-lg p-4 cursor-pointer"
                 >
-                  <summary className="text-emerald-400 font-medium">
+                  <summary className="text-[#336F1E] font-medium">
                     {item.question}
                   </summary>
                   <p className="text-gray-300 mt-2">{item.answer}</p>
@@ -137,7 +137,7 @@ export function PeptideInfoContent({
               {peptide.faq.length > 3 && (
                 <Link
                   href={`/peptides/${slug}/faq`}
-                  className="text-emerald-400 text-sm hover:underline inline-block mt-2"
+                  className="text-[#336F1E] text-sm hover:underline inline-block mt-2"
                 >
                   → View all {peptide.faq.length} FAQs for {peptide.name}
                 </Link>
@@ -150,7 +150,7 @@ export function PeptideInfoContent({
           <div className="mt-12 pt-8 border-t border-white/10">
             <Link
               href={`/product/${peptide.productSlug}`}
-              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 bg-[#336F1E] hover:bg-[#336F1E] text-white font-semibold px-6 py-3 rounded-lg transition-colors"
             >
               <ShoppingBag size={18} />
               Purchase {peptide.name} for Research
